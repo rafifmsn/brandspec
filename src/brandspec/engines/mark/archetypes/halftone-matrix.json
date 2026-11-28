@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "name": "Halftone Matrix",
+  "concept": "Symmetric five-by-five circular halftone field pulsing from the center",
+  "category": "effect",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "halftone-dots",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "halftone_grid",
+          "center": [0, 0],
+          "cols": 5,
+          "rows": 5,
+          "pitch": 1.5,
+          "shape": "circle",
+          "min_size": 0.42,
+          "max_size": 1.24,
+          "field": "radial_decay"
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 110,
+    "optical_center": true,
+    "precision": 2
+  }
+}

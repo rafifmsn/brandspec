@@ -103,7 +103,7 @@ def test_session_discovers_single_and_multi_candidate_dirs(tmp_path: Path) -> No
         == 0
     )
     assert (
-        main(["build", str(ARCHETYPES_DIR / "radial-vortex.json"), "--out-dir", str(multi_dir / "02")])
+        main(["build", str(ARCHETYPES_DIR / "halftone-matrix.json"), "--out-dir", str(multi_dir / "02")])
         == 0
     )
     server, _ = create_studio_server(multi_dir, port=0)
@@ -214,7 +214,7 @@ def test_post_review_writes_json_and_unblocks_wait(tmp_path: Path) -> None:
 
     # Rebuild Round 3 after Round 2 review and verify awaiting_agent resets + Round 2 stays snapshotted
     assert (
-        main(["build", str(ARCHETYPES_DIR / "radial-vortex.json"), "--out-dir", str(build_dir)]) == 0
+        main(["build", str(ARCHETYPES_DIR / "halftone-matrix.json"), "--out-dir", str(build_dir)]) == 0
     )
     server, _ = create_studio_server(build_dir, port=0)
     thread = threading.Thread(target=server.serve_forever, daemon=True)

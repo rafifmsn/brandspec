@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "name": "Chevron Monogram",
+  "concept": "Figure-ground architectural M formed by stacked chevron wedges and a central pedestal",
+  "category": "monogram",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "top-wedge",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [[-4.0, -4.0], [4.0, -4.0], [0.0, -1.5]],
+          "closed": true,
+          "width": 0.0
+        }
+      ]
+    },
+    {
+      "id": "mid-chevron",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [[-3.0, -2.375], [0.0, -0.5], [3.0, -2.375], [3.0, -1.375], [0.0, 0.5], [-3.0, -1.375]],
+          "closed": true,
+          "width": 0.0
+        }
+      ]
+    },
+    {
+      "id": "base-pedestal",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [[-1.5, 0.5625], [0.0, 1.5], [1.5, 0.5625], [1.5, 4.0], [-1.5, 4.0]],
+          "closed": true,
+          "width": 0.0
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 110,
+    "optical_center": true,
+    "precision": 2
+  }
+}
