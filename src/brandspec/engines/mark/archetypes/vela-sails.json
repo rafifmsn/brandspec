@@ -44,13 +44,13 @@
       "shapes": [
         {
           "type": "line_screen",
-          "center": [0, 2.3],
+          "center": [0, 2.35],
           "angle_deg": 0,
-          "count": 5,
-          "pitch": 0.56,
+          "count": 4,
+          "pitch": 0.7,
           "length": 7.6,
-          "min_width": 0.14,
-          "max_width": 0.36,
+          "min_width": 0.22,
+          "max_width": 0.4,
           "profile": "linear",
           "invert_profile": true
         }

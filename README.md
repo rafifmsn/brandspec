@@ -193,7 +193,8 @@ Every `brandspec build` outputs:
 | `ribbon-weave` | `geometric` | `square` | Interlocking stadium links using `halo` and `halo_targets` |
 | `iso-impossible` | `geometric` | `isometric` | Three-fold rotational folded hexagon |
 | `line-screen-disc` | `effect` | `square` | Linearly modulated stripes clipped to a sphere with diagonal cut |
-| `radial-vortex` | `effect` | `polar` | Six-blade twisted optical aperture |
+| `halftone-matrix` | `effect` | `square` | Symmetric five-by-five circular halftone field pulsing from the center |
+| `chevron-monogram` | `monogram` | `square` | Figure-ground architectural M formed by stacked chevron wedges |
 | `stencil-monogram` | `monogram` | `square` | Modular figure-ground letterform with rounded arches |
 | `vela-sails` | `effect` | `square` | Concave curved sails over a modulated stripe hull |
 | `solaris-aperture` | `effect` | `polar` | Eight-blade kinetic core inside a segmented corona ring |

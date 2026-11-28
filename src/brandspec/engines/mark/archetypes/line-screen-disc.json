@@ -17,11 +17,11 @@
           "type": "line_screen",
           "center": [0, 0],
           "angle_deg": 0,
-          "count": 13,
-          "pitch": 0.62,
+          "count": 8,
+          "pitch": 1.0,
           "length": 9.0,
-          "min_width": 0.14,
-          "max_width": 0.50,
+          "min_width": 0.26,
+          "max_width": 0.58,
           "profile": "linear"
         }
       ],
@@ -40,7 +40,7 @@
         {
           "type": "grid_path",
           "points": [[-4.5, 1.5], [4.5, -1.5]],
-          "width": 0.55,
+          "width": 0.62,
           "cap": "butt"
         }
       ]
