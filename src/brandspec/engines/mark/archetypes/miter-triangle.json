@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "Miter Triangle",
+  "concept": "Open-center three-fold isometric ribbon triangle with wide mitered channels",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "isometric",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "arm",
+      "op": "unite",
+      "halo": 0.4,
+      "halo_join": "miter",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.0,
+              1.0
+            ],
+            [
+              0.9,
+              -1.9
+            ],
+            [
+              2.5,
+              -1.9
+            ]
+          ],
+          "width": 0.85,
+          "cap": "butt",
+          "join": "miter"
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  },
+  "symmetry": {
+    "type": "rotate",
+    "count": 3
+  }
+}

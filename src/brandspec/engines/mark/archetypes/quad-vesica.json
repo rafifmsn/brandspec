@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "name": "Quad Vesica",
+  "concept": "Four overlapping vesica lenses meeting at the hub to form a bold botanical bloom",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "petal",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            1.3,
+            -1.75
+          ],
+          "radius": 2.4
+        }
+      ],
+      "clip_to": [
+        {
+          "type": "circle",
+          "center": [
+            -1.3,
+            -1.75
+          ],
+          "radius": 2.4
+        }
+      ],
+      "symmetry": {
+        "type": "rotate",
+        "count": 4
+      }
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

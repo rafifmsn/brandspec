@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "name": "XOR Triangle Disc",
+  "concept": "Equilateral rounded triangle and circle combined via XOR to create figure-ground tension",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "tri",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "polygon",
+          "center": [
+            0,
+            0.35
+          ],
+          "sides": 3,
+          "radius": 3.55,
+          "angle_deg": 0,
+          "corner_radius": 0.35
+        }
+      ]
+    },
+    {
+      "id": "disc",
+      "op": "xor",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            -0.85
+          ],
+          "radius": 2.2
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "name": "Canyon Cube",
+  "concept": "Isometric cutaway cube with shaded side walls, open sunlit roof rim, and floating inner core",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "left-wall",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.264,
+              -1.665
+            ],
+            [
+              -0.19,
+              0.11
+            ],
+            [
+              -0.19,
+              3.66
+            ],
+            [
+              -3.264,
+              1.885
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.14
+        }
+      ]
+    },
+    {
+      "id": "right-wall",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              3.264,
+              -1.665
+            ],
+            [
+              3.264,
+              1.885
+            ],
+            [
+              0.19,
+              3.66
+            ],
+            [
+              0.19,
+              0.11
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.14
+        }
+      ]
+    },
+    {
+      "id": "top-rim",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              0,
+              -3.77
+            ],
+            [
+              3.074,
+              -1.995
+            ],
+            [
+              2.213,
+              -1.498
+            ],
+            [
+              0,
+              -2.776
+            ],
+            [
+              -2.213,
+              -1.498
+            ],
+            [
+              -3.074,
+              -1.995
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.12
+        }
+      ]
+    },
+    {
+      "id": "inner-core",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              0,
+              -2.22
+            ],
+            [
+              1.22,
+              -1.52
+            ],
+            [
+              0,
+              -0.82
+            ],
+            [
+              -1.22,
+              -1.52
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.1
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

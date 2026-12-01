@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "name": "Quarter Arch",
+  "concept": "Bauhaus modular composition pairing two opposing quarter-discs with an offset corner block",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "modules",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            -0.25,
+            -0.25
+          ],
+          "radius": 3.1,
+          "start_deg": 270,
+          "end_deg": 360,
+          "width": 1.0,
+          "fill_sector": true
+        },
+        {
+          "type": "arc_band",
+          "center": [
+            0.25,
+            0.25
+          ],
+          "radius": 3.1,
+          "start_deg": 90,
+          "end_deg": 180,
+          "width": 1.0,
+          "fill_sector": true
+        },
+        {
+          "type": "rect",
+          "center": [
+            1.8,
+            -1.8
+          ],
+          "width": 3.1,
+          "height": 3.1,
+          "corner_radius": 0.25
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

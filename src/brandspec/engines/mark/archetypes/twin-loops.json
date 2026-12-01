@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "name": "Twin Loops",
+  "concept": "Two overlapping vertical stadium loops woven with alternating over-under clearance",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "left-loop",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.4,
+              -2.8
+            ],
+            [
+              0.4,
+              -2.8
+            ],
+            [
+              0.4,
+              2.8
+            ],
+            [
+              -2.4,
+              2.8
+            ]
+          ],
+          "closed": true,
+          "width": 0.9,
+          "corner_radius": 1.4,
+          "join": "round"
+        }
+      ]
+    },
+    {
+      "id": "right-loop",
+      "op": "unite",
+      "halo": 0.38,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -0.4,
+              -2.8
+            ],
+            [
+              2.4,
+              -2.8
+            ],
+            [
+              2.4,
+              2.8
+            ],
+            [
+              -0.4,
+              2.8
+            ]
+          ],
+          "closed": true,
+          "width": 0.9,
+          "corner_radius": 1.4,
+          "join": "round"
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

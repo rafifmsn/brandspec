@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "name": "Halftone Diamond Cluster",
+  "concept": "Diamond-masked halftone field sweeping diagonally from bold to fine",
+  "category": "effect",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "dots",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "halftone_grid",
+          "center": [
+            0,
+            0
+          ],
+          "cols": 5,
+          "rows": 5,
+          "pitch": 1.15,
+          "shape": "diamond",
+          "min_size": 0.68,
+          "max_size": 1.35,
+          "field": "diagonal",
+          "mask": "diamond"
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

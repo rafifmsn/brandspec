@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "name": "Orbital Slash",
+  "concept": "Heavy solid disc sliced by an exact two-circle curved trajectory into two dynamic halves",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "disc",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0
+          ],
+          "radius": 3.4
+        }
+      ]
+    },
+    {
+      "id": "curved-cut",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -2.8,
+            -3.2
+          ],
+          "radius": 5.2
+        }
+      ]
+    },
+    {
+      "id": "reclaim-upper",
+      "op": "unite",
+      "halo": 0.42,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -2.8,
+            -3.2
+          ],
+          "radius": 4.4
+        }
+      ],
+      "clip_to": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0
+          ],
+          "radius": 3.4
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

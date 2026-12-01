@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "name": "Pleated Fold",
+  "concept": "Three-panel architectural accordion facade with angled shaded faces and sunlit negative folds",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "panels",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.5,
+              -1.9
+            ],
+            [
+              -1.65,
+              -3.25
+            ],
+            [
+              -1.65,
+              1.9
+            ],
+            [
+              -3.5,
+              3.25
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.14
+        },
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -0.92,
+              -3.25
+            ],
+            [
+              0.92,
+              -1.9
+            ],
+            [
+              0.92,
+              3.25
+            ],
+            [
+              -0.92,
+              1.9
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.14
+        },
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              1.65,
+              -1.9
+            ],
+            [
+              3.5,
+              -3.25
+            ],
+            [
+              3.5,
+              1.9
+            ],
+            [
+              1.65,
+              3.25
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.14
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

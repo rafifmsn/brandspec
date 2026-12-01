@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "name": "Crescent Pair",
+  "concept": "Two opposing heavy crescents cradling a floating central diamond",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "left-c",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -1.2,
+            0
+          ],
+          "radius": 2.65
+        }
+      ]
+    },
+    {
+      "id": "left-cut",
+      "op": "subtract",
+      "halo_targets": [
+        "left-c"
+      ],
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0.2,
+            0
+          ],
+          "radius": 2.15
+        }
+      ]
+    },
+    {
+      "id": "right-c",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            1.2,
+            0
+          ],
+          "radius": 2.65
+        }
+      ]
+    },
+    {
+      "id": "right-cut",
+      "op": "subtract",
+      "halo_targets": [
+        "right-c"
+      ],
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -0.2,
+            0
+          ],
+          "radius": 2.15
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "polygon",
+          "center": [
+            0,
+            0
+          ],
+          "sides": 4,
+          "radius": 0.95,
+          "angle_deg": 0,
+          "corner_radius": 0.12
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

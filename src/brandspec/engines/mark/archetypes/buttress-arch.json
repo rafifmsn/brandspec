@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "name": "Buttress Arch",
+  "concept": "Stepped architectural buttress with twin flying wings framing a central portal",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "wings",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.4,
+              3.0
+            ],
+            [
+              -1.6,
+              -3.0
+            ],
+            [
+              1.6,
+              -3.0
+            ],
+            [
+              3.4,
+              3.0
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.22
+        }
+      ]
+    },
+    {
+      "id": "portal-void",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0.3
+          ],
+          "radius": 1.25
+        },
+        {
+          "type": "rect",
+          "center": [
+            0,
+            1.8
+          ],
+          "width": 2.5,
+          "height": 2.8
+        }
+      ]
+    },
+    {
+      "id": "wing-cuts",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -2.25,
+            -1.1
+          ],
+          "width": 1.85,
+          "height": 0.78,
+          "angle_deg": -20
+        },
+        {
+          "type": "rect",
+          "center": [
+            2.25,
+            -1.1
+          ],
+          "width": 1.85,
+          "height": 0.78,
+          "angle_deg": 20
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "name": "Wave Crest",
+  "concept": "Dynamic breaking wave crest sculpted from two intersecting circular arcs over a solid base",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "outer-wave",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0.3,
+            0.7
+          ],
+          "radius": 3.3
+        }
+      ],
+      "clip_to": [
+        {
+          "type": "rect",
+          "center": [
+            0,
+            -0.9
+          ],
+          "width": 7.4,
+          "height": 5.2
+        }
+      ]
+    },
+    {
+      "id": "inner-curl",
+      "op": "subtract",
+      "halo_targets": [
+        "outer-wave"
+      ],
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            1.6,
+            1.35
+          ],
+          "radius": 2.35
+        }
+      ]
+    },
+    {
+      "id": "base-bar",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.2,
+              2.05
+            ],
+            [
+              3.2,
+              2.05
+            ],
+            [
+              2.4,
+              3.1
+            ],
+            [
+              -2.4,
+              3.1
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.14
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

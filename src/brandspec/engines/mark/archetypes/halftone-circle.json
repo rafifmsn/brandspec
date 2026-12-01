@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "name": "Halftone Circle",
+  "concept": "Circular halftone constellation pulsing outward from a heavy central core",
+  "category": "effect",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "dots",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "halftone_grid",
+          "center": [
+            0,
+            0
+          ],
+          "cols": 7,
+          "rows": 7,
+          "pitch": 1.05,
+          "shape": "circle",
+          "min_size": 0.34,
+          "max_size": 0.92,
+          "field": "radial_decay",
+          "mask": "circle"
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

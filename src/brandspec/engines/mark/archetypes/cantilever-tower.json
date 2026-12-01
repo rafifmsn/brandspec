@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "name": "Cantilever Tower",
+  "concept": "Brutalist cantilevered tower casting a 30-degree diagonal ground shadow",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "tower",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.4,
+              -3.2
+            ],
+            [
+              2.2,
+              -3.2
+            ],
+            [
+              2.2,
+              -1.2
+            ],
+            [
+              -0.4,
+              -1.2
+            ],
+            [
+              -0.4,
+              1.4
+            ],
+            [
+              -2.4,
+              1.4
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.18
+        }
+      ]
+    },
+    {
+      "id": "ground-shadow",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.4,
+              1.85
+            ],
+            [
+              -0.4,
+              1.85
+            ],
+            [
+              3.0,
+              3.45
+            ],
+            [
+              1.0,
+              3.45
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.12
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

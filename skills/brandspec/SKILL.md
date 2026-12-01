@@ -5,7 +5,7 @@ description: Design and compile deterministic monochrome brand marks from a stru
 
 # BrandSpec Mark Design and Compilation Skill
 
-Use this skill whenever asked to design, iterate on, or generate a minimalist geometric, optical-effect, or modular monogram logomark in the style of Jens Müller's *Logo Modernism*.
+Use this skill whenever asked to design, iterate on, or generate a minimalist geometric, optical-effect, or modular monogram logomark in the style of Jens Muller's *Logo Modernism* and contemporary studio identities.
 
 Never write raw SVG `<path d="...">` coordinates by hand.
 Always express the construction in a `spec.json` recipe and compile it deterministically with `brandspec`.
@@ -13,7 +13,7 @@ Always express the construction in a `spec.json` recipe and compile it determini
 ## Available CLI Commands
 
 Prefer `brandspec` if it is on `PATH`.
-Otherwise run `uvx brandspec ...` directly (or `uv run brandspec ...` inside a local repository clone):
+Otherwise run `uvx brandspec ...` directly (or `.venv/bin/brandspec ...` inside a local repository clone):
 
 ```bash
 brandspec archetypes            # or: uvx brandspec archetypes
@@ -36,15 +36,43 @@ Each `build` outputs four deterministic artifacts:
 - `metrics.json`: Automated checks (`ink_ratio`, `ink_ratio_24px`, `bbox_aspect`, `island_count`, `tiny_island_count`, `optical_drift_pct`, `warnings`, `passed`).
 - `spec.json`: Locked specification for exact reproduction.
 
+## Agency-Grade Design Standards
+
+Passing `metrics.json` is necessary, not sufficient.
+Every mark must read as bespoke studio craft rather than procedural output.
+Read [references/archetype-craft.md](references/archetype-craft.md) before designing bespoke collections or large archetype libraries.
+
+1. **Lead with one spatial or conceptual tension**: Begin with a single visual idea (cutaway volume, folded plane, cast shadow, tangent motion, figure-ground inversion, architectural aperture) instead of playing with symmetry or repetition first.
+2. **Keep element count disciplined**: Construct each mark from 1 to 3 bold cohesive shapes or a single unified rotated/mirrored module.
+Avoid disconnected floating blades, tiny accent dots, or cluttered interior micro-details.
+3. **Use exact boolean math for curves**: Never eyeball lumpy polygon curves.
+Build smooth tapered arcs, crescents, sails, and lenses from exact circle-pair intersections (`clip_to`), circle-circle subtractions, or exact-tangent `arc_band` sweeps.
+4. **Design for the 16px test and dark-mode inversion**: Keep primary strokes bold (`>= 0.75` units) and negative-space channels generous (`>= 0.34` units) so the outer silhouette stays unmistakable at 16x16px on both light and dark backgrounds.
+5. **Apply optical correction over naive symmetry**: Use subtle offsets, asymmetric vanishing points, mitered halos (`halo_join: "miter"`), and intentional overshoot so forms look balanced to the eye rather than stiffly mechanical.
+
+## Anti-Patterns to Reject
+
+Do not ship marks that fall into these traps:
+- **Raw textures and visual noise**: Checkerboards, dense `line_screen` fills, `halftone_grid` dot matrices, or vibrating 12+ blade vortices that blur to gray at 16px.
+- **Generic UI icons and clipart**: Settings gears, Wi-Fi/RSS arcs, play triangles, paper-plane send arrows, AI four-point sparkles, stacked-layers icons, atomic orbits, or stock camera shutters.
+- **Plain alphabet letters with a lazy cut**: Standard geometric letters (A, B, C, E, F, G, K, M, N, Q, S, V, X) with a single notch or rounded corner.
+If designing a monogram, engineer swept calligraphic tension (such as two-circle crescent trajectories) or true figure-ground interlock.
+- **Literal knockoffs and unmotivated swirls**: Never clone named brand marks or output arbitrary spirals, broken mazes, or accidental-looking ring overlaps.
+
 ## Modernist Construction Rules
 
 1. **One unit governs everything**: Express stroke widths, gaps, radii, and clearances as clean multiples of the grid unit (`1.0`, `0.5`, `0.4`).
-2. **Use `halo` and `halo_targets` for interlocking gaps**: Instead of manually calculating negative cutout bars where ribbons cross, put the crossing ribbon in its own `unite` layer with `"halo": 0.35` to `"halo": 0.5`.
-For sharp angular or isometric `grid_path` weaves, set `"halo_join": "miter"` so the outward dilation preserves crisp parallel negative-space channels instead of carving curved shoulder notches.
-When adding an overpass that re-crosses an earlier band without cutting itself, set `"halo_targets": ["<crossing-layer-id>"]` so `halo` carves only the target layer and requires zero seam-healing patches.
-3. **Use `grid_path` with `corner_radius` for continuous forms**: Prefer a single `grid_path` polyline with `corner_radius` over separate bars and arcs so tangents and stroke weights remain seamless.
-4. **Use `clip_to` for optical effects**: Combine `line_screen` or `halftone_grid` with `clip_to: [circle | polygon | rect]` to produce kinetic optical marks cleanly.
-5. **Preserve 24px legibility**: Keep minimum stripe widths and `halo` gaps large enough (`>= 0.3` unit) so negative space does not collapse at 24px.
+2. **Use `halo` and `halo_targets` for interlocking gaps**: Put crossing or foreground elements in their own `unite` layer with `"halo": 0.34` to `"halo": 0.45`.
+For sharp angular or isometric weaves, set `"halo_join": "miter"` so the outward dilation preserves crisp parallel negative-space channels instead of curved shoulder notches.
+Use `"halo_targets": ["<layer-id>"]` when a layer should carve only one specific underlying layer.
+3. **Proven high-craft boolean recipes** (study these bundled reference specs in `src/brandspec/engines/mark/archetypes/`):
+   - *Cutaway 3D volumes & facets*: `canyon-cube.json`, `faceted-crystal.json`.
+   - *Architectural folds, depth & cast shadow*: `pleated-fold.json`, `portal-shadow.json`, `gallery-corridor.json`.
+   - *Exact circle-pair crescents & vesica lenses*: `arc-x.json`, `leaf-vein.json`, `lens-propeller.json`.
+   - *Torus spiral slicing & rotational apertures*: `spiral-aperture.json`, `woven-aperture.json`.
+   - *Quarter-disc modular rhythms & figure-ground `xor`*: `pinwheel.json`, `bauhaus-tiles.json`, `split-orbit.json`, `xor-meet.json`.
+4. **Use `grid_path` with `corner_radius` cleanly**: Prefer filled polygons (`width: 0`) with modest fillets (`corner_radius: 0.12` to `0.35`) for faceted 3D planes, or single continuous polylines for seamless uniform-stroke ribbons.
+5. **Reserve `line_screen` and `halftone_grid` for explicit optical briefs**: Only use them when the user specifically asks for an optical-art or kinetic pattern effect, and keep line counts low enough that gaps survive 24px rasterization.
 
 ## Schema Quick Reference (`schemaVersion: 1`)
 
@@ -56,7 +84,7 @@ Run `brandspec schema <engine>` to inspect the full JSON Schema for `mark`, `wor
   - `"polar"`: `[ring, angle_deg]` (`0` deg = 12 o'clock, increasing clockwise).
 - **Shapes (`type`)**:
   - `grid_path`: `points`, `closed`, `width` (`0` = filled polygon), `corner_radius`, `cap`, `join`.
-  - `arc_band`: `center`, `radius`, `start_deg`, `end_deg`, `width`, `fill_sector`, `cap`.
+  - `arc_band`: `center`, `radius`, `start_deg`, `end_deg`, `width`, `fill_sector`, `cap` (`0` deg = 12 o'clock, clockwise).
   - `circle`: `center`, `radius`.
   - `ring`: `center`, `outer_radius`, `inner_radius`.
   - `rect`: `center`, `width`, `height`, `corner_radius`, `angle_deg`.
@@ -70,15 +98,22 @@ Run `brandspec schema <engine>` to inspect the full JSON Schema for `mark`, `wor
 
 ## Logotypes, Lockups, and Mockups
 
-- **Standalone wordmarks (`WordmarkSpec`)**: Use any `.ttf` or `.otf` font path (`font_path`) when a logotype-only identity or paired wordmark is appropriate. Supports `case` (`as_is`, `upper`, `lower`), `tracking_em`, `kerning_pairs`, `ink_trap`, and `stencil_cuts`.
-- **Optical lockups (`LockupSpec`)**: Pair `mark_spec` + `wordmark_spec` (`horizontal`, `stacked`, `badge`). Prefer `align: "optical_center"` or `"cap_height"` / `"x_height"` and fine-tune perceptual balance with `offset_x_u` / `offset_y_u` after inspecting `sheet.png`.
-- **Perspective mockups (`brandspec mockup build`)**: Composite any compiled `logo.svg` or `lockup.svg` onto bundled photographic scenes (`highway-billboard`, `fence-billboard`, `concourse-lightbox`, `pole-banner`, `stacked-cards`, `concrete-card`, `mailer-box`, `matte-phone`, `street-hoarding`). Keep `--headline` concise (`<= 32` chars) for clean billboard layout.
+- **Standalone wordmarks (`WordmarkSpec`)**: Use any `.ttf` or `.otf` font path (`font_path`) when a logotype-only identity or paired wordmark is appropriate.
+Supports `case` (`as_is`, `upper`, `lower`), `tracking_em`, `kerning_pairs`, `ink_trap`, and `stencil_cuts`.
+- **Optical lockups (`LockupSpec`)**: Pair `mark_spec` + `wordmark_spec` (`horizontal`, `stacked`, `badge`).
+Prefer `align: "optical_center"` or `"cap_height"` / `"x_height"` and fine-tune perceptual balance with `offset_x_u` / `offset_y_u` after inspecting `sheet.png`.
+- **Perspective mockups (`brandspec mockup build`)**: Composite any compiled `logo.svg` or `lockup.svg` onto bundled photographic scenes (`highway-billboard`, `fence-billboard`, `concourse-lightbox`, `pole-banner`, `stacked-cards`, `concrete-card`, `mailer-box`, `matte-phone`, `street-hoarding`).
+Keep `--headline` concise (`<= 32` chars) for clean billboard layout.
 
-## Agent Workflow (3 Steps)
+## Agent Workflow
 
-1. **Map concept to archetype**: Choose 2 to 3 distinct structural directions (e.g., an interlocking ribbon, a radial vortex, a modulated line screen, or a wordmark/lockup) that fit the brand metaphor. Run `brandspec init` or author `spec.json` drafts.
-2. **Build and inspect**: Run `brandspec build` / `wordmark build` / `lockup build` and read both `metrics.json` and `sheet.png` (using your file/image reader).
-3. **Refine once**: Check the construction grid or clearspace panel, check `metrics.json` for `warnings` (ink ratio target `0.22` to `0.55`, zero tiny islands), and check Panel 4 to ensure the silhouette reads cleanly at 24px. Adjust parameters in `spec.json`, rebuild, and deliver the final `logo.svg` + `spec.json` (and optional mockups).
-4. **Interactive review rounds (`brandspec review`)**: Run `brandspec review --dir <path/to/out> --wait` to block for a single `POST /api/review` submission and print JSON (omit `--wait` to keep Studio open across rounds).
+1. **Define the concept and boolean blueprint**: Before writing JSON, state the visual metaphor, how positive and negative space interact, and the exact geometric relationships (shared radii, 30/45/60-degree angles, exact tangent points, or uniform seam widths).
+2. **Build and visually inspect**: Compile with `brandspec build` (or a batch contact sheet) and inspect both `metrics.json` and the rendered image using your image reader.
+Always inspect marks large (300px+), inverted on dark, and small (32px and 16px).
+3. **Critique ruthlessly and refine**: Reject any mark that reads as a UI icon, a plain letter, a dense texture, a lumpy curve, or a weak silhouette at 16px.
+Replace weak concepts completely rather than tweaking broken geometry.
+4. **Scale in batches of 10**: When asked for a large library (e.g., 50 archetypes), never dump 50 uninspected specs in one pass.
+Build, render, visually audit, and prune in batches of 10 across distinct conceptual territories (see [references/archetype-craft.md](references/archetype-craft.md)) before merging the final contact sheet.
+5. **Interactive review rounds (`brandspec review`)**: Run `brandspec review --dir <path/to/out> --wait` to block for a single `POST /api/review` submission and print JSON (omit `--wait` to keep Studio open across rounds).
 Each submission writes `review.json` and snapshots `rounds/round-N/` inside `--dir`.
 Advancing to Round 2 requires rebuilding into `--dir` (or clearing `review.json`).

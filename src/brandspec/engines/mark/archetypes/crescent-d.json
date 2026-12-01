@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "name": "Crescent D",
+  "concept": "Reversed monolith D sculpted with a circular negative-space bite and anchored core",
+  "category": "monogram",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "d-body",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -0.3,
+            0
+          ],
+          "radius": 3.15
+        },
+        {
+          "type": "rect",
+          "center": [
+            1.25,
+            0
+          ],
+          "width": 3.15,
+          "height": 6.3,
+          "corner_radius": 0.4
+        }
+      ]
+    },
+    {
+      "id": "d-bite",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            2.45,
+            0
+          ],
+          "radius": 2.25
+        }
+      ]
+    },
+    {
+      "id": "core-pill",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            2.25,
+            0
+          ],
+          "radius": 0.85
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

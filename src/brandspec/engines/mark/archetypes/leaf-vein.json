@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "name": "Leaf Vein",
+  "concept": "A vesica lens on the diagonal, split by one channel that stops short of the tip so the halves stay joined",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "lens",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            1.725,
+            1.725
+          ],
+          "radius": 4.6
+        }
+      ],
+      "clip_to": [
+        {
+          "type": "circle",
+          "center": [
+            -1.725,
+            -1.725
+          ],
+          "radius": 4.6
+        }
+      ]
+    },
+    {
+      "id": "vein",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.6,
+              3.6
+            ],
+            [
+              1.1,
+              -1.1
+            ]
+          ],
+          "width": 0.55,
+          "cap": "round"
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 140,
+    "optical_center": true,
+    "precision": 2
+  }
+}

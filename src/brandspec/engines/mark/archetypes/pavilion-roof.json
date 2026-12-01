@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "name": "Pavilion Roof",
+  "concept": "Cantilevered modernist roof slab hovering over twin recessed support piers",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "roof",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.6,
+              -2.3
+            ],
+            [
+              3.6,
+              -2.3
+            ],
+            [
+              2.8,
+              -0.8
+            ],
+            [
+              -2.8,
+              -0.8
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.16
+        }
+      ]
+    },
+    {
+      "id": "piers",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -1.45,
+            1.15
+          ],
+          "width": 1.25,
+          "height": 2.9,
+          "corner_radius": 0.16
+        },
+        {
+          "type": "rect",
+          "center": [
+            1.45,
+            1.15
+          ],
+          "width": 1.25,
+          "height": 2.9,
+          "corner_radius": 0.16
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}
