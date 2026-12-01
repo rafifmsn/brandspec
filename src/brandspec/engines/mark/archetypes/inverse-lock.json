@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "Inverse Lock",
+  "concept": "Two offset rounded squares combined via XOR to carve a floating white core at their intersection",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "sq-a",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -0.95,
+            -0.95
+          ],
+          "width": 4.2,
+          "height": 4.2,
+          "corner_radius": 0.5
+        }
+      ]
+    },
+    {
+      "id": "sq-b",
+      "op": "xor",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            0.95,
+            0.95
+          ],
+          "width": 4.2,
+          "height": 4.2,
+          "corner_radius": 0.5
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

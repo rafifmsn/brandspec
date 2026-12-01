@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "name": "Cross Chambers",
+  "concept": "Four-way orthogonal rounded-bar weave with crisp alternating overpass clearance",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "h-bars",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            0,
+            -1.05
+          ],
+          "width": 6.4,
+          "height": 0.88,
+          "corner_radius": 0.44
+        },
+        {
+          "type": "rect",
+          "center": [
+            0,
+            1.05
+          ],
+          "width": 6.4,
+          "height": 0.88,
+          "corner_radius": 0.44
+        }
+      ]
+    },
+    {
+      "id": "v-bars",
+      "op": "unite",
+      "halo": 0.34,
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -1.05,
+            0
+          ],
+          "width": 0.88,
+          "height": 6.4,
+          "corner_radius": 0.44
+        },
+        {
+          "type": "rect",
+          "center": [
+            1.05,
+            0
+          ],
+          "width": 0.88,
+          "height": 6.4,
+          "corner_radius": 0.44
+        }
+      ]
+    },
+    {
+      "id": "overpass",
+      "op": "unite",
+      "halo": 0.34,
+      "halo_targets": [
+        "v-bars"
+      ],
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -1.05,
+            -1.05
+          ],
+          "width": 1.6,
+          "height": 0.88
+        },
+        {
+          "type": "rect",
+          "center": [
+            1.05,
+            1.05
+          ],
+          "width": 1.6,
+          "height": 0.88
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

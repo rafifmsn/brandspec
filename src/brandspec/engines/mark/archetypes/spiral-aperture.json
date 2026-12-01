@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "name": "Spiral Aperture",
+  "concept": "Three aerodynamic curved petals carved from a single torus by exact circular spiral channels",
+  "category": "effect",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "torus",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "ring",
+          "center": [
+            0,
+            0
+          ],
+          "outer_radius": 3.5,
+          "inner_radius": 1.15
+        }
+      ]
+    },
+    {
+      "id": "spiral-cuts",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            2.0,
+            0
+          ],
+          "radius": 2.2,
+          "start_deg": 262,
+          "end_deg": 405,
+          "width": 0.44,
+          "cap": "butt"
+        }
+      ],
+      "symmetry": {
+        "type": "rotate",
+        "count": 3
+      }
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

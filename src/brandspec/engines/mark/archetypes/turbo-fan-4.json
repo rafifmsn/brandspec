@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "name": "Turbo Fan 4",
+  "concept": "Four wide swept aerodynamic fan blades spiraling cleanly around an open hub",
+  "category": "effect",
+  "unit": 40,
+  "grid": {
+    "type": "polar",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "blades",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "radial_blades",
+          "center": [
+            0,
+            0
+          ],
+          "count": 4,
+          "inner_radius": 0.95,
+          "outer_radius": 3.65,
+          "angle_deg": 0,
+          "twist_deg": 38,
+          "inner_width_deg": 46,
+          "outer_width_deg": 32,
+          "curve_bias": 0.54
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

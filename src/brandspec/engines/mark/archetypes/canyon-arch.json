@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "name": "Canyon Arch",
+  "concept": "Bold isometric diamond monolith hollowed by an off-center perspective archway",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "diamond",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "polygon",
+          "center": [
+            0,
+            0
+          ],
+          "sides": 4,
+          "radius": 3.75,
+          "angle_deg": 0,
+          "corner_radius": 0.35
+        }
+      ]
+    },
+    {
+      "id": "arch-cut",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0.35,
+            -0.2
+          ],
+          "radius": 1.15
+        },
+        {
+          "type": "rect",
+          "center": [
+            0.35,
+            2.05
+          ],
+          "width": 2.3,
+          "height": 4.5
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

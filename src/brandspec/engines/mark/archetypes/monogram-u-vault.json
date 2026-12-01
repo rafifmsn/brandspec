@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "name": "Monogram U Vault",
+  "concept": "Architectural U-vault cradling a floating central monolith keystone",
+  "category": "monogram",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "u-frame",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            0,
+            0.7
+          ],
+          "radius": 2.25,
+          "start_deg": 90,
+          "end_deg": 270,
+          "width": 1.25,
+          "cap": "butt"
+        },
+        {
+          "type": "rect",
+          "center": [
+            -2.25,
+            -1.15
+          ],
+          "width": 1.25,
+          "height": 3.7,
+          "corner_radius": 0.18
+        },
+        {
+          "type": "rect",
+          "center": [
+            2.25,
+            -1.15
+          ],
+          "width": 1.25,
+          "height": 3.7,
+          "corner_radius": 0.18
+        }
+      ]
+    },
+    {
+      "id": "keystone",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            0,
+            -0.75
+          ],
+          "width": 1.2,
+          "height": 3.6,
+          "corner_radius": 0.2
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

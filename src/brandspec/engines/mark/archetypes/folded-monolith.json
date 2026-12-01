@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "name": "Folded Monolith",
+  "concept": "Architectural slab folded diagonally across its upper corner with a mitered shadow flap",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "slab",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.6,
+              -3.2
+            ],
+            [
+              0.4,
+              -3.2
+            ],
+            [
+              2.6,
+              -1.0
+            ],
+            [
+              2.6,
+              3.2
+            ],
+            [
+              -2.6,
+              3.2
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.22
+        }
+      ]
+    },
+    {
+      "id": "fold-cut",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              0.4,
+              -3.2
+            ],
+            [
+              2.8,
+              -3.2
+            ],
+            [
+              2.8,
+              -0.8
+            ],
+            [
+              0.4,
+              -0.8
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.0
+        },
+        {
+          "type": "rect",
+          "center": [
+            -0.5,
+            0.55
+          ],
+          "width": 1.8,
+          "height": 2.8,
+          "corner_radius": 0.2
+        }
+      ]
+    },
+    {
+      "id": "flap",
+      "op": "unite",
+      "halo": 0.36,
+      "halo_join": "miter",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              0.4,
+              -3.0
+            ],
+            [
+              0.4,
+              -0.9
+            ],
+            [
+              2.5,
+              -0.9
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.12
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

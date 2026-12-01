@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "name": "Staggered Rings",
+  "concept": "Two concentric heavy arc-bands offset by ninety degrees to create a kinetic dial",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "outer-arc",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            0,
+            0
+          ],
+          "radius": 2.95,
+          "start_deg": -45,
+          "end_deg": 185,
+          "width": 1.0,
+          "cap": "butt"
+        }
+      ]
+    },
+    {
+      "id": "inner-arc",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            0,
+            0
+          ],
+          "radius": 1.45,
+          "start_deg": 45,
+          "end_deg": 275,
+          "width": 1.0,
+          "cap": "butt"
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

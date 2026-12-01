@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "name": "Woven Aperture",
+  "concept": "Four-fold interlocking chamfered trapezoids framing a rotated square architectural void",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "arm",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -1.05,
+              -3.45
+            ],
+            [
+              2.55,
+              -3.45
+            ],
+            [
+              1.2,
+              -1.25
+            ],
+            [
+              -1.05,
+              -1.25
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.16
+        }
+      ],
+      "symmetry": {
+        "type": "rotate",
+        "count": 4
+      }
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

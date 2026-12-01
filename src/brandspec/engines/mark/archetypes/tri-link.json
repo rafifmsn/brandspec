@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "name": "Tri Link",
+  "concept": "Three stadium capsules arranged in a 120-degree interlocking delta weave",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "cap-1",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            0,
+            -1.45
+          ],
+          "width": 4.4,
+          "height": 1.15,
+          "corner_radius": 0.58
+        }
+      ]
+    },
+    {
+      "id": "cap-2",
+      "op": "unite",
+      "halo": 0.34,
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            1.26,
+            0.72
+          ],
+          "width": 4.4,
+          "height": 1.15,
+          "corner_radius": 0.58,
+          "angle_deg": 120
+        }
+      ]
+    },
+    {
+      "id": "cap-3",
+      "op": "unite",
+      "halo": 0.34,
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -1.26,
+            0.72
+          ],
+          "width": 4.4,
+          "height": 1.15,
+          "corner_radius": 0.58,
+          "angle_deg": 240
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

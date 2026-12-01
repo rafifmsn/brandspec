@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "name": "Eclipse Overlap",
+  "concept": "Twin opposing crescent arcs framing a pure negative-space vertical vesica lens",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "left-crescent",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -1.05,
+            0
+          ],
+          "radius": 2.65
+        }
+      ]
+    },
+    {
+      "id": "right-crescent",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            1.05,
+            0
+          ],
+          "radius": 2.65
+        }
+      ]
+    },
+    {
+      "id": "vesica-void",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -1.05,
+            0
+          ],
+          "radius": 2.65
+        }
+      ],
+      "clip_to": [
+        {
+          "type": "circle",
+          "center": [
+            1.05,
+            0
+          ],
+          "radius": 2.65
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

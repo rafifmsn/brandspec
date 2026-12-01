@@ -134,8 +134,16 @@ def build_halftone_grid(
     builder = pathops.OpBuilder()
     for gy in ys:
         for gx in xs:
-            nx = gx / max_x
-            ny = gy / max_y
+            nx = float(gx / max_x)
+            ny = float(gy / max_y)
+            if shape.mask == "circle" and (nx * nx + ny * ny) > 1.05:
+                continue
+            if shape.mask == "diamond" and (abs(nx) + abs(ny)) > 1.05:
+                continue
+            if shape.mask == "triangle" and (ny < -1.0 or abs(nx) > 0.55 * (ny + 1.05)):
+                continue
+            if shape.mask == "hexagon" and (abs(nx) > 1.0 or (0.5 * abs(nx) + 0.866 * abs(ny)) > 0.95):
+                continue
             nr = math.hypot(gx, gy) / max_r
 
             if shape.field == "radial_decay":

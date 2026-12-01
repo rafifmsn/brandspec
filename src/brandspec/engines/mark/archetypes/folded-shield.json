@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "name": "Folded Shield",
+  "concept": "Symmetrical geometric crest folded down its vertical spine by a crisp negative crease",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "crest",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.0,
+              -3.2
+            ],
+            [
+              3.0,
+              -3.2
+            ],
+            [
+              3.0,
+              0.4
+            ],
+            [
+              0,
+              3.5
+            ],
+            [
+              -3.0,
+              0.4
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.28
+        }
+      ]
+    },
+    {
+      "id": "crease",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            0,
+            0
+          ],
+          "width": 0.56,
+          "height": 7.2
+        },
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              0.28,
+              -3.3
+            ],
+            [
+              3.2,
+              -3.3
+            ],
+            [
+              3.2,
+              -1.6
+            ],
+            [
+              0.28,
+              -0.4
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.0
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

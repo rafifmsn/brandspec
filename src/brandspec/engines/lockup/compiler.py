@@ -168,9 +168,9 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
             mh + gap + spec.offset_y_u * unit,
         )
 
-    builder = pathops.OpBuilder()
-    builder.add(m_placed, pathops.PathOp.UNION)
-    builder.add(w_placed, pathops.PathOp.UNION)
+    combined = pathops.Path()
+    combined.addPath(m_placed)
+    combined.addPath(w_placed)
 
     badge_path_design: pathops.Path | None = None
     if spec.layout == "badge":
@@ -199,11 +199,7 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
         )
         badge_stroke.convertConicsToQuads(0.05)
         badge_path_design = pathops.simplify(badge_stroke, fix_winding=True)
-        builder.add(badge_path_design, pathops.PathOp.UNION)
-
-    combined = builder.resolve()
-    combined.convertConicsToQuads(0.05)
-    combined = pathops.simplify(combined, fix_winding=True)
+        combined.addPath(badge_path_design)
 
     c_min_x, c_min_y, c_max_x, c_max_y = combined.bounds
     cw = max(c_max_x - c_min_x, 1e-6)
@@ -219,7 +215,6 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
 
     norm_path = combined.transform(*affine)
     norm_path.convertConicsToQuads(0.05)
-    norm_path = pathops.simplify(norm_path, fix_winding=True)
 
     m_svg = m_placed.transform(*affine).bounds
     w_svg = w_placed.transform(*affine).bounds

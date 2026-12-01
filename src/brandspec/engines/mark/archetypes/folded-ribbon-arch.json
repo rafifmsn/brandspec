@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "name": "Folded Ribbon Arch",
+  "concept": "Continuous architectural ribbon folding at ninety degrees with mitered shadow overlap",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "back-arm",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.8,
+              2.8
+            ],
+            [
+              -2.8,
+              -2.8
+            ],
+            [
+              2.4,
+              -2.8
+            ],
+            [
+              2.4,
+              -1.4
+            ],
+            [
+              -1.4,
+              -1.4
+            ],
+            [
+              -1.4,
+              2.8
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.18
+        }
+      ]
+    },
+    {
+      "id": "front-fold",
+      "op": "unite",
+      "halo": 0.36,
+      "halo_join": "miter",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -0.4,
+              -0.4
+            ],
+            [
+              2.8,
+              -0.4
+            ],
+            [
+              2.8,
+              2.8
+            ],
+            [
+              1.4,
+              2.8
+            ],
+            [
+              1.4,
+              1.0
+            ],
+            [
+              -0.4,
+              1.0
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.16
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "name": "Corner Lock",
+  "concept": "Rounded square monolith cleaved by a diagonal channel and central circular void",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "block",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            0,
+            0
+          ],
+          "width": 5.8,
+          "height": 5.8,
+          "corner_radius": 0.95
+        }
+      ]
+    },
+    {
+      "id": "voids",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0
+          ],
+          "radius": 1.4
+        },
+        {
+          "type": "rect",
+          "center": [
+            0,
+            0
+          ],
+          "width": 9.2,
+          "height": 0.9,
+          "angle_deg": -45
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

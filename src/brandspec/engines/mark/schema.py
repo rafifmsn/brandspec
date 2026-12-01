@@ -114,6 +114,7 @@ class HalftoneGridShape(BaseModel):
         "diagonal",
         "sine_ripple",
     ] = "radial_decay"
+    mask: Literal["none", "circle", "diamond", "triangle", "hexagon"] = "none"
 
 
 ShapeSpec = Annotated[

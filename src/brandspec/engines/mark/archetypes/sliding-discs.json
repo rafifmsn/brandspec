@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "name": "Sliding Discs",
+  "concept": "Three stacked bold semicircles alternating left and right along a vertical spine",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "semis",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            -0.25,
+            -2.25
+          ],
+          "radius": 1.75,
+          "start_deg": 180,
+          "end_deg": 360,
+          "width": 1.0,
+          "fill_sector": true
+        },
+        {
+          "type": "arc_band",
+          "center": [
+            0.25,
+            0.0
+          ],
+          "radius": 1.75,
+          "start_deg": 0,
+          "end_deg": 180,
+          "width": 1.0,
+          "fill_sector": true
+        },
+        {
+          "type": "arc_band",
+          "center": [
+            -0.25,
+            2.25
+          ],
+          "radius": 1.75,
+          "start_deg": 180,
+          "end_deg": 360,
+          "width": 1.0,
+          "fill_sector": true
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

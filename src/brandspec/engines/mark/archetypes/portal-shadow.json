@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "name": "Portal Shadow",
+  "concept": "Standing architectural archway casting a grounded thirty-degree shadow pierced by doorway light",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "wall",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -1.05,
+            -0.8
+          ],
+          "width": 3.9,
+          "height": 4.2,
+          "corner_radius": 0.24
+        }
+      ]
+    },
+    {
+      "id": "doorway",
+      "op": "subtract",
+      "halo_targets": [
+        "wall"
+      ],
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -1.05,
+            -0.1
+          ],
+          "radius": 0.78
+        },
+        {
+          "type": "rect",
+          "center": [
+            -1.05,
+            0.78
+          ],
+          "width": 1.56,
+          "height": 1.8
+        }
+      ]
+    },
+    {
+      "id": "cast-shadow",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.0,
+              1.72
+            ],
+            [
+              0.9,
+              1.72
+            ],
+            [
+              3.25,
+              3.48
+            ],
+            [
+              -0.65,
+              3.48
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.12
+        }
+      ]
+    },
+    {
+      "id": "doorway-light",
+      "op": "subtract",
+      "halo_targets": [
+        "cast-shadow"
+      ],
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -1.83,
+              1.65
+            ],
+            [
+              -0.27,
+              1.65
+            ],
+            [
+              2.15,
+              3.56
+            ],
+            [
+              0.59,
+              3.56
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.0
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

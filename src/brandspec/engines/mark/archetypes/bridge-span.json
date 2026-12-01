@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "name": "Bridge Span",
+  "concept": "Architectural viaduct arch paired with a recessed lower reflection channel",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "upper-span",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.4,
+              -2.5
+            ],
+            [
+              3.4,
+              -2.5
+            ],
+            [
+              3.4,
+              0.5
+            ],
+            [
+              -3.4,
+              0.5
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.2
+        }
+      ]
+    },
+    {
+      "id": "arch-cut",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0,
+            0.7
+          ],
+          "radius": 1.95
+        }
+      ]
+    },
+    {
+      "id": "waterline",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            0,
+            1.35
+          ],
+          "width": 6.8,
+          "height": 0.65,
+          "corner_radius": 0.15
+        },
+        {
+          "type": "rect",
+          "center": [
+            0,
+            2.45
+          ],
+          "width": 4.4,
+          "height": 0.6,
+          "corner_radius": 0.15
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "name": "Lens Propeller",
+  "concept": "Three vesica lenses, each the intersection of two equal circles, offset from the axis so the set turns",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "lens",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            1.462,
+            -1.85
+          ],
+          "radius": 2.6
+        }
+      ],
+      "clip_to": [
+        {
+          "type": "circle",
+          "center": [
+            -1.462,
+            -1.85
+          ],
+          "radius": 2.6
+        }
+      ],
+      "symmetry": {
+        "type": "rotate",
+        "count": 3
+      }
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 140,
+    "optical_center": true,
+    "precision": 2
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "name": "Bridge Weave",
+  "concept": "Twin parallel vertical arches woven through a horizontal stadium bar",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "arches",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -1.25,
+            0
+          ],
+          "width": 0.95,
+          "height": 6.2,
+          "corner_radius": 0.45
+        },
+        {
+          "type": "rect",
+          "center": [
+            1.25,
+            0
+          ],
+          "width": 0.95,
+          "height": 6.2,
+          "corner_radius": 0.45
+        }
+      ]
+    },
+    {
+      "id": "cross-link",
+      "op": "unite",
+      "halo": 0.36,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.9,
+              -1.2
+            ],
+            [
+              2.9,
+              -1.2
+            ],
+            [
+              2.9,
+              1.2
+            ],
+            [
+              -2.9,
+              1.2
+            ]
+          ],
+          "closed": true,
+          "width": 0.85,
+          "corner_radius": 1.2,
+          "join": "round"
+        }
+      ]
+    },
+    {
+      "id": "overpass",
+      "op": "unite",
+      "halo": 0.36,
+      "halo_targets": [
+        "cross-link"
+      ],
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [
+            -1.25,
+            -1.2
+          ],
+          "width": 0.95,
+          "height": 1.8
+        },
+        {
+          "type": "rect",
+          "center": [
+            1.25,
+            1.2
+          ],
+          "width": 0.95,
+          "height": 1.8
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "name": "Split Monolith",
+  "concept": "Swapped twin monoliths with tight clearance, left window void, and angled right crown",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "left-col",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [-2.85, -3.1],
+            [-0.35, -3.1],
+            [-0.35, 3.1],
+            [-2.85, 3.1]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.26
+        }
+      ]
+    },
+    {
+      "id": "right-col",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [0.35, -3.1],
+            [2.85, -1.55],
+            [2.85, 3.1],
+            [0.35, 3.1]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.26
+        }
+      ]
+    },
+    {
+      "id": "notch",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "rect",
+          "center": [-1.6, -0.75],
+          "width": 1.85,
+          "height": 2.0,
+          "corner_radius": 0.2
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

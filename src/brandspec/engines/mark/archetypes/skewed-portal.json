@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "name": "Skewed Portal",
+  "concept": "Sheared architectural frame casting a sharp interior diagonal shadow plane",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "frame",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -2.4,
+              -3.2
+            ],
+            [
+              3.4,
+              -3.2
+            ],
+            [
+              2.4,
+              3.2
+            ],
+            [
+              -3.4,
+              3.2
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.25
+        }
+      ]
+    },
+    {
+      "id": "opening",
+      "op": "subtract",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -0.8,
+              -1.65
+            ],
+            [
+              1.65,
+              -1.65
+            ],
+            [
+              1.1,
+              1.85
+            ],
+            [
+              -1.35,
+              1.85
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.14
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}

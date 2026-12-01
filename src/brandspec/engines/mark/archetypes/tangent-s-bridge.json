@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "name": "Tangent S Bridge",
+  "concept": "Interlocking dual-ribbon S-wave framed by opposing chamfered corner anchors",
+  "category": "geometric",
+  "unit": 40,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "arcs",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            -2.1,
+            0
+          ],
+          "radius": 2.1,
+          "start_deg": 0,
+          "end_deg": 90,
+          "width": 1.2,
+          "cap": "butt"
+        },
+        {
+          "type": "arc_band",
+          "center": [
+            2.1,
+            0
+          ],
+          "radius": 2.1,
+          "start_deg": 180,
+          "end_deg": 270,
+          "width": 1.2,
+          "cap": "butt"
+        }
+      ]
+    },
+    {
+      "id": "anchors",
+      "op": "unite",
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              1.2,
+              -2.8
+            ],
+            [
+              3.0,
+              -2.8
+            ],
+            [
+              3.0,
+              -1.0
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.15
+        },
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -1.2,
+              2.8
+            ],
+            [
+              -3.0,
+              2.8
+            ],
+            [
+              -3.0,
+              1.0
+            ]
+          ],
+          "closed": true,
+          "width": 0,
+          "corner_radius": 0.15
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 125,
+    "optical_center": true,
+    "precision": 2
+  }
+}
