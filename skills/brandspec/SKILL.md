@@ -13,6 +13,12 @@ Always express the construction in a `spec.json` recipe and compile it determini
 ## Available CLI Commands
 
 Prefer `brandspec` if it is on `PATH`.
+Before starting a new brand session, update the skill and CLI so you are running the latest spec and Studio:
+
+```bash
+npx skills update brandspec && uv tool upgrade brandspec
+```
+
 Otherwise run `uvx brandspec ...` directly (or `.venv/bin/brandspec ...` inside a local repository clone):
 
 ```bash
@@ -111,5 +117,5 @@ Replace weak concepts completely rather than tweaking broken geometry.
 4. **Scale in batches of 10**: When asked for a large library (e.g., 50 archetypes), never dump 50 uninspected specs in one pass.
 Build, render, visually audit, and prune in batches of 10 across distinct conceptual territories (see [references/archetype-craft.md](references/archetype-craft.md)) before merging the final contact sheet.
 5. **Interactive review rounds (`brandspec review`)**: Run `brandspec review --dir <path/to/out> --wait` to block for a single `POST /api/review` submission and print JSON (omit `--wait` to keep Studio open across rounds).
-Each submission writes `review.json` (`schemaVersion: 2`, with `status`, `selected_candidate`, `pins`, and `frame_overrides`) and snapshots `rounds/round-N/` inside `--dir`, while canvas and Bento layouts persist in `studio.json`.
+Each submission writes `review.json` (`schemaVersion: 2`, with `status` of `revise` or `reject`, `message`, `selected_candidate`, `pins`, and `frame_overrides`) and snapshots `rounds/round-N/` inside `--dir`, while canvas and Bento layouts persist in `studio.json`.
 Advancing to Round 2 requires rebuilding into `--dir` (or clearing `review.json`).
