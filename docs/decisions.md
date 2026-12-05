@@ -11,14 +11,14 @@ Humans focus strictly on creative direction: inspecting compiled sheets, compari
 ## Runtime and Distribution: Pure Python Single Wheel
 
 The CLI and all compilation engines must run with zero Node.js or browser build-tool runtime dependencies when installed via `uv tool install brandspec` or `uvx brandspec`.
-Python stdlib `http.server.ThreadingHTTPServer` serves zero-build vanilla HTML, CSS, and JS for the localhost studio.
-Keeping `studio/` asset files directly inside the Python wheel ensures instant cold startup and eliminates npm lockfile maintenance.
+Python stdlib `http.server.ThreadingHTTPServer` serves prebuilt static assets from `src/brandspec/studio/assets/` (compiled at dev time from `frontend/` via React + TypeScript + Vite).
+Bundling the compiled static assets directly inside the Python wheel ensures instant cold startup and zero Node.js requirement for end users.
 
-## Wordmarks and Mockups: `fontTools` Plus Browser Studio Over Satori
+## Wordmarks and Presentation: `fontTools` Plus Infinite-Canvas Bento Over Satori
 
 Satori converts HTML/CSS into SVG, but it requires Node.js and yields layout trees rather than editable glyph contours.
 For production vector typography, `engines/wordmark` uses `fontTools` and `skia-pathops` in pure Python so agents can carve real ink traps, add stencil cuts, adjust optical kerning, and output clean flattened SVG paths.
-Rich contextual mockups (such as website headers, social cards, and app-icon previews) render inside the `studio` browser UI using HTML/CSS wrappers around the compiled SVGs, giving human reviewers real-world context without introducing Node.js into the Python package.
+Presentation previews render inside the `studio` browser UI using a drag-to-reorder Bento grid and live SVG/surface color overrides without introducing Node.js at runtime.
 
 ## Schema Composition: Modular Specs Over Monolith
 

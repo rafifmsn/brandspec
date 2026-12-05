@@ -53,10 +53,8 @@ brandspec/
 │   ├── ci.yml                        # Pytest and wheel build checks
 │   └── publish.yml                   # PyPI Trusted Publishing on v* tags
 ├── docs/
-│   ├── PRD.md                        # Master product requirements
 │   ├── decisions.md                  # Architecture decisions
-│   ├── studio.md                     # Studio canvas shortcuts and workflow guide
-│   └── specs/                        # Module specifications (01-07)
+│   └── studio.md                     # Studio canvas shortcuts and workflow guide
 ├── frontend/                         # React + Vite Studio UI source (dev-only)
 ├── LICENSE                           # GNU General Public License v3.0
 ├── pyproject.toml
@@ -180,5 +178,5 @@ Every `brandspec build` outputs:
 4. `spec.json`: Locked specification for deterministic reproduction.
 
 <p align="center">
-  <img src="./brandspec-thumb-2.jpg" alt="Brandspec Studio Review, Archetype Marks, and Perspective Mockups" width="100%" />
+  <img src="./brandspec-thumb-2.jpg" alt="Brandspec Infinite-Canvas Studio, Bento Preview, and Archetype Marks" width="100%" />
 </p>
