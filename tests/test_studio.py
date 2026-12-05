@@ -73,26 +73,34 @@ def test_session_discovers_single_and_multi_candidate_dirs(tmp_path: Path) -> No
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
             html_text = resp.read().decode("utf-8")
         assert "<title>Brandspec</title>" in html_text
-        assert "Brandspec</span>" in html_text
-        assert 'id="history-pending-dot"' in html_text
-        assert 'id="wait-closed-layer"' in html_text
+        assert 'id="root"' in html_text
+        assert "/assets/studio.js" in html_text
+        assert "/assets/studio.css" in html_text
 
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/assets/studio.css", timeout=5) as resp:
             css_text = resp.read().decode("utf-8")
         assert "monospace" not in css_text.lower()
         assert "tabular-nums" in css_text
-        assert "flex-wrap: nowrap" in css_text
-        assert "display: none !important" in css_text
+        assert "display:none!important" in css_text or "display: none !important" in css_text
         assert ".wait-closed-layer" in css_text
 
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/assets/studio.js", timeout=5) as resp:
-            js_text = resp.read().decode("utf-8")
-        assert "renumberPins" in js_text
-        assert "nextPinId" not in js_text
-        assert "isAwaitingAgent" in js_text
-        assert "showWaitClosedLayer" in js_text
         assert session["awaiting_agent"] is False
         assert session["wait_mode"] is False
+        assert session["studio"] is None
+        assert "has_mockup_templates" not in session
+
+        studio_payload = {
+            "framesByRound": {"current": [{"id": "frame-default", "x": 120, "y": 80}]},
+            "bentoByRound": {"current": [{"frameId": "frame-default", "span": "2x2"}]},
+        }
+        put_status, put_body = _http_json(
+            f"http://127.0.0.1:{port}/api/studio", method="PUT", payload=studio_payload
+        )
+        assert put_status == 200
+        assert put_body == studio_payload
+        get_status, get_body = _http_json(f"http://127.0.0.1:{port}/api/studio")
+        assert get_status == 200
+        assert get_body == studio_payload
     finally:
         server.shutdown()
         server.server_close()
@@ -133,14 +141,26 @@ def test_post_review_writes_json_and_unblocks_wait(tmp_path: Path) -> None:
                 payload={
                     "status": "revise",
                     "selected_candidate": "default",
-                    "summary": "Widen crossing gap",
+                    "message": "Widen crossing gap",
                     "pins": [
                         {
                             "id": 1,
+                            "frame_id": "frame-default",
                             "candidate_id": "default",
                             "x_grid": -1.5,
                             "y_grid": 0.25,
                             "comment": "Increase halo to 0.45",
+                        }
+                    ],
+                    "frame_overrides": [
+                        {
+                            "frame_id": "frame-default",
+                            "candidate_id": "default",
+                            "name": "Mark 01",
+                            "width": 340,
+                            "height": 340,
+                            "surface_fill": {"type": "solid", "color": "#111318", "opacity": 1},
+                            "mark_fill": None,
                         }
                     ],
                 },
@@ -161,9 +181,13 @@ def test_post_review_writes_json_and_unblocks_wait(tmp_path: Path) -> None:
     )
     assert rc1 == 0
     review_v1 = json.loads((build_dir / "review.json").read_text(encoding="utf-8"))
+    assert review_v1["schemaVersion"] == 2
     assert review_v1["round"] == 1
     assert review_v1["status"] == "revise"
+    assert review_v1["message"] == "Widen crossing gap"
+    assert "summary" not in review_v1
     assert review_v1["pins"][0]["x_grid"] == -1.5
+    assert review_v1["frame_overrides"][0]["name"] == "Mark 01"
     assert "wait_mode" not in review_v1
 
     def submit_round_two(url: str, _state) -> None:
@@ -189,7 +213,6 @@ def test_post_review_writes_json_and_unblocks_wait(tmp_path: Path) -> None:
                 payload={
                     "status": "approve",
                     "selected_candidate": "default",
-                    "summary": "Looks clean",
                     "pins": [],
                 },
             )

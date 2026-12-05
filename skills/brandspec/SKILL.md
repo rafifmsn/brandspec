@@ -25,8 +25,6 @@ brandspec sweep <path/to/spec.json> --set layers.1.halo=0.35,0.4,0.45 --out-dir 
 brandspec wordmark fonts        # list local .ttf/.otf paths
 brandspec wordmark build <wordmark.spec.json> --out-dir <path/to/out>
 brandspec lockup build <lockup.spec.json> --out-dir <path/to/out>
-brandspec mockup list
-brandspec mockup build <out_dir_or_svg> --brand-name "Brand" --headline "Short headline" --accent "#525252"
 brandspec review --dir <path/to/out> --wait
 ```
 
@@ -96,14 +94,12 @@ Run `brandspec schema <engine>` to inspect the full JSON Schema for `mark`, `wor
 - **Symmetry (`symmetry.type`)**: `"none"`, `"mirror_x"`, `"mirror_y"`, `"mirror_xy"`, `"rotate"` (`count`, `step_deg`, `scale_step`), `"glide_x"`.
 - **Post-process (`post`)**: `canvas_size`, `padding` (in pixels, default `100`), `optical_center`, `invert`, `precision`, `fill` (default `"#000000"`, or `{"type": "linear"|"radial", "angle_deg": 0, "stops": [{"offset": 0, "color": "#..."}, ...]}`).
 
-## Logotypes, Lockups, and Mockups
+## Logotypes and Lockups
 
 - **Standalone wordmarks (`WordmarkSpec`)**: Use any `.ttf` or `.otf` font path (`font_path`) when a logotype-only identity or paired wordmark is appropriate.
 Supports `case` (`as_is`, `upper`, `lower`), `tracking_em`, `kerning_pairs`, `ink_trap`, and `stencil_cuts`.
 - **Optical lockups (`LockupSpec`)**: Pair `mark_spec` + `wordmark_spec` (`horizontal`, `stacked`, `badge`).
 Prefer `align: "optical_center"` or `"cap_height"` / `"x_height"` and fine-tune perceptual balance with `offset_x_u` / `offset_y_u` after inspecting `sheet.png`.
-- **Perspective mockups (`brandspec mockup build`)**: Composite any compiled `logo.svg` or `lockup.svg` onto bundled photographic scenes (`highway-billboard`, `fence-billboard`, `concourse-lightbox`, `pole-banner`, `stacked-cards`, `concrete-card`, `mailer-box`, `matte-phone`, `street-hoarding`).
-Keep `--headline` concise (`<= 32` chars) for clean billboard layout.
 
 ## Agent Workflow
 
@@ -115,5 +111,5 @@ Replace weak concepts completely rather than tweaking broken geometry.
 4. **Scale in batches of 10**: When asked for a large library (e.g., 50 archetypes), never dump 50 uninspected specs in one pass.
 Build, render, visually audit, and prune in batches of 10 across distinct conceptual territories (see [references/archetype-craft.md](references/archetype-craft.md)) before merging the final contact sheet.
 5. **Interactive review rounds (`brandspec review`)**: Run `brandspec review --dir <path/to/out> --wait` to block for a single `POST /api/review` submission and print JSON (omit `--wait` to keep Studio open across rounds).
-Each submission writes `review.json` and snapshots `rounds/round-N/` inside `--dir`.
+Each submission writes `review.json` (`schemaVersion: 2`, with `status`, `selected_candidate`, `pins`, and `frame_overrides`) and snapshots `rounds/round-N/` inside `--dir`, while canvas and Bento layouts persist in `studio.json`.
 Advancing to Round 2 requires rebuilding into `--dir` (or clearing `review.json`).
