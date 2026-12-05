@@ -41,6 +41,7 @@ export function renderStyledSvg(
 
     svg.setAttribute("width", "100%");
     svg.setAttribute("height", "100%");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
 
     const rects = Array.from(svg.children).filter((el) => el.tagName.toLowerCase() === "rect");
     for (const r of rects) {

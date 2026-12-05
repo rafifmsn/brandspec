@@ -472,31 +472,41 @@ export const App: React.FC = () => {
 
   const effectiveTool: ToolMode = spacePressed ? "hand" : tool;
 
-  const handleViewportWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    if (e.ctrlKey || e.metaKey) {
-      const rect = viewportRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const factor = e.deltaY < 0 ? 1.08 : 0.92;
-      const next = Math.min(3.5, Math.max(0.2, scale * factor));
-      const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
-      setPan((prev) => ({
-        x: cx - ((cx - prev.x) * next) / scale,
-        y: cy - ((cy - prev.y) * next) / scale,
-      }));
-      setScale(next);
-      return;
-    }
+  const scaleRef = useRef(scale);
+  scaleRef.current = scale;
 
-    if (e.shiftKey) {
-      const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      setPan((prev) => ({ x: prev.x - delta, y: prev.y }));
-      return;
-    }
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) {
+        const rect = el.getBoundingClientRect();
+        const curScale = scaleRef.current;
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        const next = Math.min(3.5, Math.max(0.2, curScale * factor));
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        setPan((prev) => ({
+          x: cx - ((cx - prev.x) * next) / curScale,
+          y: cy - ((cy - prev.y) * next) / curScale,
+        }));
+        setScale(next);
+        return;
+      }
 
-    setPan((prev) => ({ x: prev.x - e.deltaX, y: prev.y - e.deltaY }));
-  };
+      if (e.shiftKey) {
+        const delta = e.deltaX !== 0 ? e.deltaX : e.deltaY;
+        setPan((prev) => ({ x: prev.x - delta, y: prev.y }));
+        return;
+      }
+
+      setPan((prev) => ({ x: prev.x - e.deltaX, y: prev.y - e.deltaY }));
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   const startCanvasPan = (e: React.PointerEvent) => {
     setIsPanning(true);
@@ -794,7 +804,6 @@ export const App: React.FC = () => {
           backgroundSize: `${20 * scale}px ${20 * scale}px`,
         }}
         onPointerDown={handleViewportPointerDown}
-        onWheel={handleViewportWheel}
       >
         <div
           id="canvas-world"
