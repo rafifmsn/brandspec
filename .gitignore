@@ -6,3 +6,5 @@ out/
 dist/
 build/
 *.egg-info/
+frontend/node_modules/
+.pnpm-store/
