@@ -19,7 +19,7 @@ BrandSpec Studio is an infinite-canvas review and presentation workspace served 
 | `Scroll Wheel` | Pan canvas vertically |
 | `Shift + Scroll Wheel` | Pan canvas horizontally |
 | `Ctrl/Cmd + Scroll Wheel` | Zoom in and out around the pointer |
-| `Ctrl/Cmd + 0` | Reset canvas zoom to 100% |
+| `Ctrl/Cmd + 0` | Reset canvas zoom to 50% |
 | `Esc` | Close active color picker or cancel inline rename |
 
 ## Canvas and Frames
@@ -37,7 +37,7 @@ In Gradient mode, click anywhere along the gradient bar to add a color stop, cli
 ## Pages (Rounds) and Review Handoff
 
 Pages in the left sidebar map directly to review rounds (`Round 01`, `Round 02`, ...).
-Switching pages displays archived round snapshots while keeping the top-bar round badge in sync.
+The current round displays an `Active` badge (or `Pending` while awaiting an agent rebuild), and switching to earlier pages displays archived round snapshots.
 Use the **Activity** tab to inspect past decisions and pending rebuild status.
 Submitting a review writes `review.json` (`schemaVersion: 2`) with `status` (`revise` or `reject`), `message`, `selected_candidate`, `pins`, and `frame_overrides`, and snapshots `rounds/round-N/` on disk.
 Canvas positions, sizes, fills, and Bento layouts persist automatically to `studio.json` inside the reviewed directory.
