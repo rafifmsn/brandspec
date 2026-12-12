@@ -15,7 +15,7 @@ from pydantic import ValidationError
 from .core.rounds import snapshot_prior_round_before_build
 from .engines.icons.compiler import compile_icon_set
 from .engines.icons.schema import IconSetSpec
-from .engines.kit.exporter import export_kit
+from .engines.kit.exporter import export_brand_bundle
 from .engines.kit.schema import BrandManifest, KitSpec
 from .engines.lockup.compiler import compile_lockup
 from .engines.lockup.schema import LockupSpec
@@ -320,19 +320,41 @@ def cmd_palette_extract(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_kit_build(args: argparse.Namespace) -> int:
-    kit_path = Path(args.spec)
+def _load_manifest_or_kit(spec_path: Path) -> BrandManifest:
+    raw = json.loads(spec_path.read_text(encoding="utf-8"))
+    if isinstance(raw, dict) and "brand_name" in raw:
+        return KitSpec.model_validate(raw).to_manifest()
+    return BrandManifest.model_validate(raw)
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    spec_path = Path(args.spec)
     try:
-        raw = json.loads(kit_path.read_text(encoding="utf-8"))
-        spec = KitSpec.model_validate(raw)
-        out_dir = Path(args.out_dir) if args.out_dir else kit_path.parent / "out" / kit_path.stem
-        outputs = export_kit(spec, kit_path.parent, out_dir)
+        manifest = _load_manifest_or_kit(spec_path)
+        zip_path = Path(args.zip) if args.zip else None
+        out_dir = (
+            Path(args.out_dir)
+            if args.out_dir
+            else (None if zip_path is not None else spec_path.parent / "out" / spec_path.stem)
+        )
+        outputs = export_brand_bundle(
+            manifest,
+            base_dir=spec_path.parent,
+            out_dir=out_dir,
+            zip_path=zip_path,
+            include_fonts=not args.no_fonts,
+        )
     except (OSError, json.JSONDecodeError, ValidationError, ValueError) as exc:
-        print(f"Kit error: {exc}", file=sys.stderr)
+        print(f"Export error: {exc}", file=sys.stderr)
         return 1
 
+    assert isinstance(outputs, dict)
     print(json.dumps({k: str(v) for k, v in outputs.items()}, indent=2))
     return 0
+
+
+def cmd_kit_build(args: argparse.Namespace) -> int:
+    return cmd_export(args)
 
 
 def cmd_wordmark_build(args: argparse.Namespace) -> int:
@@ -347,15 +369,14 @@ def cmd_wordmark_build(args: argparse.Namespace) -> int:
 
     metrics = analyze_compiled(compiled)
     out_dir = Path(args.out_dir) if args.out_dir else wm_path.parent / "out" / wm_path.stem
+    snapshot_prior_round_before_build(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     wordmark_svg = out_dir / "wordmark.svg"
-    logo_svg = out_dir / "logo.svg"
     metrics_file = out_dir / "metrics.json"
     spec_file = out_dir / "spec.json"
     meta_file = out_dir / "meta.json"
 
     wordmark_svg.write_text(compiled.svg_markup, encoding="utf-8")
-    logo_svg.write_text(compiled.svg_markup, encoding="utf-8")
     render_inspection_sheet(compiled).save(out_dir / "sheet.png", format="PNG")
     metrics_file.write_text(json.dumps(metrics.to_dict(), indent=2) + "\n", encoding="utf-8")
     spec_file.write_text(
@@ -365,10 +386,14 @@ def cmd_wordmark_build(args: argparse.Namespace) -> int:
     meta_file.write_text(
         json.dumps(
             {
+                "kind": "wordmark",
+                "primary_svg": "wordmark.svg",
                 "name": spec.name,
                 "concept": f"Wordmark: {spec.text}",
                 "unit": spec.unit,
-                "canvas_size": spec.post.canvas_size,
+                "canvas_size": max(compiled.canvas_width, compiled.canvas_height),
+                "canvas_width": compiled.canvas_width,
+                "canvas_height": compiled.canvas_height,
             },
             indent=2,
         )
@@ -401,17 +426,16 @@ def cmd_lockup_build(args: argparse.Namespace) -> int:
 
     metrics = analyze_compiled(compiled)
     out_dir = Path(args.out_dir) if args.out_dir else lockup_path.parent / "out" / lockup_path.stem
+    snapshot_prior_round_before_build(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     lockup_svg = out_dir / "lockup.svg"
     clearspace_svg = out_dir / "lockup-clearspace.svg"
-    logo_svg = out_dir / "logo.svg"
     metrics_file = out_dir / "metrics.json"
     spec_file = out_dir / "spec.json"
     meta_file = out_dir / "meta.json"
 
     lockup_svg.write_text(compiled.svg_markup, encoding="utf-8")
     clearspace_svg.write_text(compiled.clearspace_svg_markup, encoding="utf-8")
-    logo_svg.write_text(compiled.svg_markup, encoding="utf-8")
     render_inspection_sheet(compiled).save(out_dir / "sheet.png", format="PNG")
     metrics_file.write_text(json.dumps(metrics.to_dict(), indent=2) + "\n", encoding="utf-8")
     spec_file.write_text(
@@ -421,9 +445,13 @@ def cmd_lockup_build(args: argparse.Namespace) -> int:
     meta_file.write_text(
         json.dumps(
             {
+                "kind": "lockup",
+                "primary_svg": "lockup.svg",
                 "name": spec.name,
                 "concept": f"Lockup ({spec.layout})",
-                "canvas_size": spec.canvas_size,
+                "canvas_size": max(compiled.canvas_width, compiled.canvas_height),
+                "canvas_width": compiled.canvas_width,
+                "canvas_height": compiled.canvas_height,
                 "gap_svg": round(compiled.gap_svg, 2),
                 "clearspace_svg": round(compiled.clearspace_svg, 2),
             },
@@ -708,11 +736,31 @@ def main(argv: list[str] | None = None) -> int:
     p_palette_ext.add_argument("--out", help="Destination tokens.spec.json path")
     p_palette_ext.set_defaults(func=cmd_palette_extract)
 
-    p_kit = sub.add_parser("kit", help="Export multi-format SVG, icon, and OG brand kits")
+    p_export = sub.add_parser(
+        "export",
+        help="Export a BrandManifest or KitSpec into a structured asset folder and/or ZIP",
+    )
+    p_export.add_argument("spec", help="Path to brand.json (BrandManifest) or kit.spec.json")
+    p_export.add_argument("--out-dir", help="Output folder directory")
+    p_export.add_argument("--zip", help="Destination .zip archive path")
+    p_export.add_argument(
+        "--no-fonts",
+        action="store_true",
+        help="Do not copy referenced .ttf/.otf font files into source/fonts/",
+    )
+    p_export.set_defaults(func=cmd_export)
+
+    p_kit = sub.add_parser("kit", help="Export multi-format SVG, PNG, JPG, web, and source kits")
     kit_sub = p_kit.add_subparsers(dest="kit_command", required=True)
-    p_kit_build = kit_sub.add_parser("build", help="Compile kit.spec.json into production assets")
-    p_kit_build.add_argument("spec", help="Path to kit.spec.json")
+    p_kit_build = kit_sub.add_parser("build", help="Compile kit.spec.json or brand.json into assets")
+    p_kit_build.add_argument("spec", help="Path to kit.spec.json or brand.json")
     p_kit_build.add_argument("--out-dir", help="Output directory")
+    p_kit_build.add_argument("--zip", help="Optional destination .zip archive path")
+    p_kit_build.add_argument(
+        "--no-fonts",
+        action="store_true",
+        help="Do not copy referenced .ttf/.otf font files into source/fonts/",
+    )
     p_kit_build.set_defaults(func=cmd_kit_build)
 
     p_wordmark = sub.add_parser("wordmark", help="Compile outlined vector wordmarks")

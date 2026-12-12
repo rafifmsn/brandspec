@@ -1,5 +1,19 @@
 import type { CandidateMeta, FillValue } from "../types";
-import { hexWithOpacity, sortStops } from "./color";
+import { hexWithOpacity, normalizeHex, sortStops } from "./color";
+
+export function extractDefaultSvgFill(rawSvg: string | undefined, fallback = "#000000"): string {
+  if (!rawSvg) return fallback;
+  const match = rawSvg.match(/\bfill\s*=\s*["'](#[0-9a-fA-F]{3,6})["']/i);
+  if (!match) return fallback;
+  const hex = match[1];
+  if (hex.length === 4) {
+    const r = hex[1];
+    const g = hex[2];
+    const b = hex[3];
+    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  }
+  return normalizeHex(hex, fallback).toUpperCase();
+}
 
 function angleToSvgCoords(angleDeg: number): { x1: string; y1: string; x2: string; y2: string } {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -121,9 +135,10 @@ export function framePctToGrid(
   yPct: number,
   meta: CandidateMeta | null
 ): { x_grid: number; y_grid: number } {
-  const canvasSize = meta?.canvas_size ?? 1000;
-  const cx = (xPct / 100) * canvasSize;
-  const cy = (yPct / 100) * canvasSize;
+  const canvasW = meta?.canvas_width ?? meta?.canvas_size ?? 1000;
+  const canvasH = meta?.canvas_height ?? meta?.canvas_size ?? 1000;
+  const cx = (xPct / 100) * canvasW;
+  const cy = (yPct / 100) * canvasH;
   const affine = meta?.affine;
   const unit = meta?.unit;
 

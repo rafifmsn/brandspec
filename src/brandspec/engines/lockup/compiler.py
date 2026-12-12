@@ -33,6 +33,8 @@ class CompiledLockup:
     svg_d: str
     svg_markup: str
     clearspace_svg_markup: str
+    canvas_width: int
+    canvas_height: int
     mark_bounds_svg: tuple[float, float, float, float]
     wordmark_bounds_svg: tuple[float, float, float, float]
     gap_svg: float
@@ -72,7 +74,8 @@ def _render_multi_fill_lockup_svg(
     w_d: str,
     m_fill: FillSpec,
     w_fill: FillSpec,
-    canvas: int,
+    canvas_w: int,
+    canvas_h: int,
     title: str,
     badge_d: str | None = None,
 ) -> str:
@@ -82,7 +85,7 @@ def _render_multi_fill_lockup_svg(
     badge_el = f'<path d="{badge_d}" fill="{w_attr}" fill-rule="nonzero"/>' if badge_d else ""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" '
-        f'viewBox="0 0 {canvas} {canvas}" width="{canvas}" height="{canvas}">'
+        f'viewBox="0 0 {canvas_w} {canvas_h}" width="{canvas_w}" height="{canvas_h}">'
         f"<title>{title}</title>{defs}"
         f'<g><path d="{m_d}" fill="{m_attr}" fill-rule="nonzero"/>'
         f'<path d="{w_d}" fill="{w_attr}" fill-rule="nonzero"/>{badge_el}</g>'
@@ -206,11 +209,16 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
     ch = max(c_max_y - c_min_y, 1e-6)
 
     clear_u = spec.clearspace_u * unit
-    canvas = spec.canvas_size
-    usable = max(10.0, canvas - 2.0 * spec.padding - 4.0 * clear_u * 0.25)
-    scale = usable / max(cw + 2.0 * clear_u, ch + 2.0 * clear_u)
-    tx = 0.5 * canvas - scale * 0.5 * (c_min_x + c_max_x)
-    ty = 0.5 * canvas - scale * 0.5 * (c_min_y + c_max_y)
+    max_dim = spec.canvas_size
+    pad = min(spec.padding, max_dim * 0.35)
+    usable = max(10.0, max_dim - 2.0 * pad)
+    total_w = cw + 2.0 * clear_u
+    total_h = ch + 2.0 * clear_u
+    scale = usable / max(total_w, total_h)
+    canvas_w = max_dim if total_w >= total_h else max(64, int(round(total_w * scale + 2.0 * pad)))
+    canvas_h = max_dim if total_h >= total_w else max(64, int(round(total_h * scale + 2.0 * pad)))
+    tx = 0.5 * canvas_w - scale * 0.5 * (c_min_x + c_max_x)
+    ty = 0.5 * canvas_h - scale * 0.5 * (c_min_y + c_max_y)
     affine = (scale, 0.0, 0.0, scale, tx, ty)
 
     norm_path = combined.transform(*affine)
@@ -250,7 +258,7 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
 
     svg_d = path_to_svg_d(norm_path, spec.precision)
     if eff_mark_fill == eff_wm_fill:
-        svg_markup = render_svg_doc(svg_d, canvas, fill=eff_mark_fill, title=spec.name)
+        svg_markup = render_svg_doc(svg_d, (canvas_w, canvas_h), fill=eff_mark_fill, title=spec.name)
     else:
         m_svg_d = path_to_svg_d(m_placed.transform(*affine), spec.precision)
         w_svg_d = path_to_svg_d(w_placed.transform(*affine), spec.precision)
@@ -264,13 +272,14 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
             w_svg_d,
             eff_mark_fill,
             eff_wm_fill,
-            canvas,
+            canvas_w,
+            canvas_h,
             spec.name,
             badge_d=badge_svg_d,
         )
     clearspace_svg_markup = render_svg_doc(
         svg_d,
-        canvas,
+        (canvas_w, canvas_h),
         fill="#000000",
         background="#ffffff",
         extra_before=guides,
@@ -282,6 +291,8 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
         svg_d=svg_d,
         svg_markup=svg_markup,
         clearspace_svg_markup=clearspace_svg_markup,
+        canvas_width=canvas_w,
+        canvas_height=canvas_h,
         mark_bounds_svg=m_svg,
         wordmark_bounds_svg=w_svg,
         gap_svg=gap_svg,

@@ -29,11 +29,35 @@ class QualityMetrics:
         return asdict(self)
 
 
-def _rasterize(svg_str: str, size: int, background: str | None = "#ffffff") -> Image.Image:
+def _compiled_canvas_dims(compiled: object) -> tuple[int, int]:
+    if hasattr(compiled, "canvas_width") and hasattr(compiled, "canvas_height"):
+        return int(compiled.canvas_width), int(compiled.canvas_height)  # type: ignore[attr-defined]
+    spec = getattr(compiled, "spec", None)
+    size = (
+        spec.post.canvas_size
+        if spec is not None and hasattr(spec, "post")
+        else getattr(spec, "canvas_size", 1000)
+    )
+    return int(size), int(size)
+
+
+def _fit_dims(cw: int, ch: int, max_side: int) -> tuple[int, int]:
+    if cw >= ch:
+        return max_side, max(1, int(round(max_side * (ch / max(1, cw)))))
+    return max(1, int(round(max_side * (cw / max(1, ch))))), max_side
+
+
+def _rasterize(
+    svg_str: str,
+    width: int,
+    height: int | None = None,
+    background: str | None = "#ffffff",
+) -> Image.Image:
+    h = width if height is None else height
     png_bytes = resvg_py.svg_to_bytes(
         svg_string=svg_str,
-        width=size,
-        height=size,
+        width=width,
+        height=h,
         background=background,
     )
     return Image.open(io.BytesIO(png_bytes)).convert("RGB")
@@ -70,21 +94,18 @@ def _count_islands(mask: np.ndarray) -> tuple[int, int]:
 
 def analyze_compiled(compiled: CompiledMark) -> QualityMetrics:
     """Compute geometric & visual quality metrics from a black silhouette pass."""
+    cw, ch = _compiled_canvas_dims(compiled)
     if hasattr(compiled, "svg_d") and hasattr(compiled, "spec"):
-        canvas_size = (
-            compiled.spec.post.canvas_size
-            if hasattr(compiled.spec, "post")
-            else getattr(compiled.spec, "canvas_size", 1000)
-        )
         silhouette_svg = render_svg_doc(
             compiled.svg_d,
-            canvas_size,
+            (cw, ch),
             fill="#000000",
             background="#ffffff",
         )
     else:
         silhouette_svg = compiled.svg_markup
-    pos_img = _rasterize(silhouette_svg, 240, background="#ffffff").convert("L")
+    rw, rh = _fit_dims(cw, ch, 240)
+    pos_img = _rasterize(silhouette_svg, rw, rh, background="#ffffff").convert("L")
     arr = np.asarray(pos_img)
     ink = arr < 128
 
@@ -107,13 +128,14 @@ def analyze_compiled(compiled: CompiledMark) -> QualityMetrics:
     bbox_ink = float(np.mean(ink[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]))
     aspect = round(max(bw, bh) / max(1, min(bw, bh)), 2)
 
-    cx_ink = float(np.mean(xs)) / 240.0
-    cy_ink = float(np.mean(ys)) / 240.0
+    cx_ink = float(np.mean(xs)) / float(rw)
+    cy_ink = float(np.mean(ys)) / float(rh)
     drift = float(np.hypot(cx_ink - 0.5, cy_ink - 0.5) * 100.0)
 
     islands, tiny = _count_islands(ink)
 
-    img_24 = _rasterize(silhouette_svg, 24, background="#ffffff").convert("L")
+    rw24, rh24 = _fit_dims(cw, ch, 24)
+    img_24 = _rasterize(silhouette_svg, rw24, rh24, background="#ffffff").convert("L")
     arr_24 = np.asarray(img_24)
     ink_24 = float(np.mean(arr_24 < 160))
 
@@ -145,14 +167,9 @@ def analyze_compiled(compiled: CompiledMark) -> QualityMetrics:
 
 
 def render_inspection_sheet(compiled: object) -> Image.Image:
-    """Build a 4-panel visual inspection sheet for marks, wordmarks, or lockups."""
+    """Build an aspect-aware visual inspection sheet for marks, wordmarks, or lockups."""
     spec = compiled.spec  # type: ignore[attr-defined]
-    canvas_size = (
-        spec.post.canvas_size
-        if hasattr(spec, "post")
-        else getattr(spec, "canvas_size", 1000)
-    )
-    panel_size = 400
+    cw, ch = _compiled_canvas_dims(compiled)
     pad = 24
     header_h = 36
 
@@ -166,51 +183,91 @@ def render_inspection_sheet(compiled: object) -> Image.Image:
         p1_svg = compiled.svg_markup  # type: ignore[attr-defined]
         p1_label = "1. Geometry"
 
-    p1 = _rasterize(p1_svg, panel_size, background="#ffffff")
-    p2 = _rasterize(compiled.svg_markup, panel_size, background="#ffffff")  # type: ignore[attr-defined]
-
     inv_svg = render_svg_doc(
         compiled.svg_d,  # type: ignore[attr-defined]
-        canvas_size,
+        (cw, ch),
         fill="#ffffff",
         background="#111111",
     )
-    p3 = _rasterize(inv_svg, panel_size, background="#111111")
+
+    if hasattr(spec, "category") and hasattr(spec, "grid"):
+        header_meta = f"{spec.category}  |  grid={spec.grid.type}"
+    elif hasattr(spec, "layout"):
+        header_meta = f"lockup ({spec.layout})  |  align={spec.align}  |  {cw}x{ch}"
+    else:
+        header_meta = f"wordmark  |  {cw}x{ch}"
+
+    is_wide = cw > ch * 1.35
+    if is_wide:
+        panel_w = 720
+        panel_h = max(160, min(320, int(round(panel_w * (ch / max(1, cw))))))
+        p1 = _rasterize(p1_svg, panel_w, panel_h, background="#ffffff")
+        p2 = _rasterize(compiled.svg_markup, panel_w, panel_h, background="#ffffff")  # type: ignore[attr-defined]
+        p3 = _rasterize(inv_svg, panel_w, panel_h, background="#111111")
+
+        strip_h = max(140, int(round(panel_h * 0.75)))
+        strip = Image.new("RGB", (panel_w, strip_h), (245, 246, 248))
+        widths = (280, 160, 96)
+        x_cursor = 28
+        for sw in widths:
+            sh = max(12, int(round(sw * (ch / max(1, cw)))))
+            s_pos = _rasterize(compiled.svg_markup, sw, sh, background="#ffffff")  # type: ignore[attr-defined]
+            s_inv = _rasterize(inv_svg, sw, sh, background="#111111")
+            top_y = max(24, (strip_h // 2 - sh) // 2 + 12)
+            bot_y = min(strip_h - sh - 8, strip_h // 2 + (strip_h // 2 - sh) // 2)
+            strip.paste(s_pos, (x_cursor, top_y))
+            strip.paste(s_inv, (x_cursor, bot_y))
+            x_cursor += sw + 32
+
+        panels = [
+            (p1, p1_label, panel_h),
+            (p2, f"2. Positive ({panel_w}px)", panel_h),
+            (p3, f"3. Inverted ({panel_w}px)", panel_h),
+            (strip, "4. Scale Test (280 / 160 / 96px)", strip_h),
+        ]
+        total_w = pad * 2 + panel_w
+        total_h = header_h + pad + sum(h + pad for _, _, h in panels)
+        sheet = Image.new("RGB", (total_w, total_h), (236, 239, 244))
+        draw = ImageDraw.Draw(sheet)
+        draw.text((pad, 12), f"{spec.name}  |  {header_meta}", fill=(25, 28, 32))
+
+        y_cursor = header_h + pad
+        for img, label, h in panels:
+            sheet.paste(img, (pad, y_cursor))
+            draw.rectangle([pad, y_cursor, pad + panel_w - 1, y_cursor + h - 1], outline=(200, 206, 214))
+            draw.text((pad + 8, y_cursor + 6), label, fill=(100, 110, 125))
+            y_cursor += h + pad
+        return sheet
+
+    panel_size = 400
+    rw, rh = _fit_dims(cw, ch, panel_size)
+    ox, oy = (panel_size - rw) // 2, (panel_size - rh) // 2
+
+    def _fit_panel(svg_str: str, bg_hex: str, bg_rgb: tuple[int, int, int]) -> Image.Image:
+        img = _rasterize(svg_str, rw, rh, background=bg_hex)
+        if rw == panel_size and rh == panel_size:
+            return img
+        frame = Image.new("RGB", (panel_size, panel_size), bg_rgb)
+        frame.paste(img, (ox, oy))
+        return frame
+
+    p1 = _fit_panel(p1_svg, "#ffffff", (255, 255, 255))
+    p2 = _fit_panel(compiled.svg_markup, "#ffffff", (255, 255, 255))  # type: ignore[attr-defined]
+    p3 = _fit_panel(inv_svg, "#111111", (17, 17, 17))
 
     strip = Image.new("RGB", (panel_size, panel_size), (245, 246, 248))
-    s96 = _rasterize(compiled.svg_markup, 96, background="#ffffff")  # type: ignore[attr-defined]
-    s48 = _rasterize(compiled.svg_markup, 48, background="#ffffff")  # type: ignore[attr-defined]
-    s24 = _rasterize(compiled.svg_markup, 24, background="#ffffff")  # type: ignore[attr-defined]
-
-    strip.paste(s96, (48, 84))
-    strip.paste(s48, (188, 108))
-    strip.paste(s24, (276, 120))
-
-    s96_inv = _rasterize(inv_svg, 96, background="#111111")
-    s48_inv = _rasterize(inv_svg, 48, background="#111111")
-    s24_inv = _rasterize(inv_svg, 24, background="#111111")
-
-    strip.paste(s96_inv, (48, 224))
-    strip.paste(s48_inv, (188, 248))
-    strip.paste(s24_inv, (276, 260))
+    for max_s, bx, by_pos, by_inv in ((96, 48, 84, 224), (48, 188, 108, 248), (24, 276, 120, 260)):
+        sw, sh = _fit_dims(cw, ch, max_s)
+        s_pos = _rasterize(compiled.svg_markup, sw, sh, background="#ffffff")  # type: ignore[attr-defined]
+        s_inv = _rasterize(inv_svg, sw, sh, background="#111111")
+        strip.paste(s_pos, (bx + (max_s - sw) // 2, by_pos + (max_s - sh) // 2))
+        strip.paste(s_inv, (bx + (max_s - sw) // 2, by_inv + (max_s - sh) // 2))
 
     total_w = pad * 3 + panel_size * 2
     total_h = header_h + pad * 3 + panel_size * 2
     sheet = Image.new("RGB", (total_w, total_h), (236, 239, 244))
     draw = ImageDraw.Draw(sheet)
-
-    if hasattr(spec, "category") and hasattr(spec, "grid"):
-        header_meta = f"{spec.category}  |  grid={spec.grid.type}"
-    elif hasattr(spec, "layout"):
-        header_meta = f"lockup ({spec.layout})  |  align={spec.align}"
-    else:
-        header_meta = "wordmark"
-
-    draw.text(
-        (pad, 12),
-        f"{spec.name}  |  {header_meta}",
-        fill=(25, 28, 32),
-    )
+    draw.text((pad, 12), f"{spec.name}  |  {header_meta}", fill=(25, 28, 32))
 
     positions = [
         (pad, header_h + pad, p1, p1_label),

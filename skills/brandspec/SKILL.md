@@ -32,13 +32,14 @@ brandspec wordmark fonts        # list local .ttf/.otf paths
 brandspec wordmark build <wordmark.spec.json> --out-dir <path/to/out>
 brandspec lockup build <lockup.spec.json> --out-dir <path/to/out>
 brandspec review --dir <path/to/out> --wait
+brandspec export <brand.json> --out-dir <path/to/kit> --zip <path/to/kit.zip>
 ```
 
-Each `build` outputs four deterministic artifacts:
-- `logo.svg`: Clean flattened single-color vector path on a `1000x1000` viewBox.
-- `sheet.png`: 4-panel visual audit image (1. Construction grid overlay, 2. Positive 400px, 3. Inverted 400px, 4. 96px/48px/24px scale strip).
+Each `build` outputs deterministic iteration artifacts:
+- Primary SVG (`logo.svg` for marks on a `1000x1000` viewBox; `wordmark.svg` and `lockup.svg` with tight aspect-ratio viewBoxes).
+- `sheet.png`: Aspect-aware visual audit image for headless inspection (excluded from round snapshots and final export kits).
 - `metrics.json`: Automated checks (`ink_ratio`, `ink_ratio_24px`, `bbox_aspect`, `island_count`, `tiny_island_count`, `optical_drift_pct`, `warnings`, `passed`).
-- `spec.json`: Locked specification for exact reproduction.
+- `meta.json` and `spec.json`: Studio metadata (`kind`, `primary_svg`, `canvas_width`, `canvas_height`) and locked specification for exact reproduction.
 
 ## Agency-Grade Design Standards
 
@@ -119,3 +120,5 @@ Build, render, visually audit, and prune in batches of 10 across distinct concep
 5. **Interactive review rounds (`brandspec review`)**: Run `brandspec review --dir <path/to/out> --wait` to block for a single `POST /api/review` submission and print JSON (omit `--wait` to keep Studio open across rounds).
 Each submission writes `review.json` (`schemaVersion: 2`, with `status` of `revise` or `reject`, `message`, `selected_candidate`, `pins`, and `frame_overrides`) and snapshots `rounds/round-N/` inside `--dir`, while canvas and Bento layouts persist in `studio.json`.
 Advancing to Round 2 requires rebuilding into `--dir` (or clearing `review.json`).
+6. **Final production export (`brandspec export`)**: Write a `brand.json` (`BrandManifest`) referencing the approved `mark`, `wordmark`, `lockups`, and `tokens` specs, then run `brandspec export brand.json --out-dir <kit-dir> --zip <brand-kit.zip>` (pass `--no-fonts` to skip bundling `.ttf`/`.otf` files into `source/fonts/`).
+This outputs structured `svg/`, transparent `png/`, light and dark `jpg/`, logomark-only `web/` assets (`favicon.ico`, `favicon.svg`, PWA icons, `og-card.png`, `tokens.css`), and a self-contained `source/` directory that reproduces the entire kit offline.

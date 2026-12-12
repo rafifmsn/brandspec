@@ -18,8 +18,12 @@ export type FillValue =
     };
 
 export interface CandidateMeta {
+  kind?: string;
+  primary_svg?: string;
   name?: string;
   canvas_size?: number;
+  canvas_width?: number;
+  canvas_height?: number;
   unit?: number;
   affine?: [number, number, number, number, number, number];
   grid?: {
@@ -39,7 +43,6 @@ export interface CandidateMetrics {
 
 export interface CandidateFiles {
   logo_svg: string;
-  sheet_png: string | null;
   overlay_svg: string | null;
 }
 
@@ -133,7 +136,6 @@ export interface SessionPayload {
   round_groups: RoundGroup[];
   variants: unknown[] | null;
   tokens: Record<string, unknown> | null;
-  kit: Record<string, string> | null;
   studio: Partial<StudioPersisted> | null;
   awaiting_agent: boolean;
   wait_mode: boolean;

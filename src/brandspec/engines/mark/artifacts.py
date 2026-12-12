@@ -13,12 +13,17 @@ from .schema import MarkSpec
 
 def build_mark_meta(spec: MarkSpec, compiled: CompiledMark) -> dict[str, Any]:
     """Build deterministic studio metadata payload for a compiled mark."""
+    size = spec.post.canvas_size
     return {
+        "kind": "mark",
+        "primary_svg": "logo.svg",
         "name": spec.name,
         "concept": spec.concept,
         "unit": spec.unit,
         "grid": spec.grid.model_dump(mode="json"),
-        "canvas_size": spec.post.canvas_size,
+        "canvas_size": size,
+        "canvas_width": size,
+        "canvas_height": size,
         "affine": list(compiled.affine),
     }
 

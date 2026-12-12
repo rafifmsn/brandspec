@@ -1,5 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { Check, ChevronDown, Download, Maximize2, Search, X } from "lucide-react";
+import {
+  RiArrowDownSLine,
+  RiCheckLine,
+  RiCloseLine,
+  RiDownload2Line,
+  RiExpandDiagonalLine,
+  RiSearchLine,
+} from "./RemixIcons";
+import { Button, Card, Input } from "./starwind";
 import type { BentoItem, BentoSpan, CanvasFrame } from "../types";
 import { fillToCss } from "../utils/color";
 import { renderStyledSvg } from "../utils/svg";
@@ -84,23 +92,26 @@ export const BentoView: React.FC<BentoViewProps> = ({
     <section className="bento-view">
       <div className="bento-toolbar">
         <div className="bento-picker-wrap">
-          <button
-            type="button"
-            className={`bento-trigger ${pickerOpen ? "is-open" : ""}`}
+          <Button
+            variant="secondary"
+            size="sm"
+            className={pickerOpen ? "border-primary text-foreground" : ""}
             onClick={() => setPickerOpen((v) => !v)}
           >
             <span>
               Frames ({visibleItems.length}/{frames.length})
             </span>
-            <ChevronDown size={13} />
-          </button>
+            <RiArrowDownSLine size={14} />
+          </Button>
 
           {pickerOpen && (
-            <div className="bento-popover">
+            <Card variant="popover" className="bento-popover">
               <div className="bento-search">
-                <Search size={12} />
-                <input
+                <RiSearchLine size={13} />
+                <Input
+                  size="xs"
                   type="text"
+                  className="h-auto border-0 bg-transparent px-0 text-[11px] focus-visible:outline-none"
                   placeholder="Filter frames..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -117,7 +128,7 @@ export const BentoView: React.FC<BentoViewProps> = ({
                       className={`bento-check-row ${checked ? "is-checked" : ""}`}
                       onClick={() => toggleFrame(frame.id)}
                     >
-                      <span className="bento-checkbox">{checked && <Check size={10} />}</span>
+                      <span className="bento-checkbox">{checked && <RiCheckLine size={11} />}</span>
                       <span className="bento-check-name">{frame.name}</span>
                       <span className="bento-check-dim tabular">
                         {Math.round(frame.width)}x{Math.round(frame.height)}
@@ -129,21 +140,21 @@ export const BentoView: React.FC<BentoViewProps> = ({
                   <div className="empty-hint">No matching frames</div>
                 )}
               </div>
-            </div>
+            </Card>
           )}
         </div>
 
         <div className="bento-toolbar-right">
           <span className="bento-hint">Drag cards to reorder</span>
-          <button
-            type="button"
-            className="btn-secondary"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={visibleItems.length === 0}
             onClick={onExportPng}
           >
-            <Download size={13} />
+            <RiDownload2Line size={13} />
             <span>Export PNG</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -181,23 +192,25 @@ export const BentoView: React.FC<BentoViewProps> = ({
                 }}
               >
                 <div className="bento-card-actions">
-                  <button
-                    type="button"
-                    className="bento-card-btn"
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    className="bg-background/80 backdrop-blur-sm border-white/15 text-foreground hover:bg-background"
                     title={`Resize card (${item.span})`}
                     onClick={() => cycleSpan(item.frameId)}
                   >
-                    <Maximize2 size={11} />
+                    <RiExpandDiagonalLine size={12} />
                     <span>{item.span}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="bento-card-btn"
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="icon-xs"
+                    className="size-6 bg-background/80 backdrop-blur-sm border-white/15 text-foreground hover:bg-background"
                     title="Remove from Bento"
                     onClick={() => removeCard(item.frameId)}
                   >
-                    <X size={12} />
-                  </button>
+                    <RiCloseLine size={13} />
+                  </Button>
                 </div>
 
                 <div className="bento-card-body">

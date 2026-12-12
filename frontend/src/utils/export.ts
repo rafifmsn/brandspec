@@ -69,6 +69,17 @@ function fillCanvasRect(
   ctx.fillRect(x, y, w, h);
 }
 
+function fitAspectBox(
+  img: HTMLImageElement,
+  maxW: number,
+  maxH: number
+): { drawW: number; drawH: number } {
+  const nw = img.naturalWidth || 1000;
+  const nh = img.naturalHeight || 1000;
+  const scale = Math.min(maxW / nw, maxH / nh);
+  return { drawW: nw * scale, drawH: nh * scale };
+}
+
 export async function renderFrameToPngBlob(
   frame: CanvasFrame,
   rawSvg: string,
@@ -90,13 +101,12 @@ export async function renderFrameToPngBlob(
   const pad = Math.min(width, height) * 0.1;
   const maxW = width - pad * 2;
   const maxH = height - pad * 2;
-  const drawSize =
-    frame.scalePreset === "fit"
-      ? Math.min(maxW, maxH)
-      : Math.min(frame.scalePreset * scaleFactor, maxW, maxH);
-  const dx = (width - drawSize) / 2;
-  const dy = (height - drawSize) / 2;
-  ctx.drawImage(img, dx, dy, drawSize, drawSize);
+  const targetW = frame.scalePreset === "fit" ? maxW : Math.min(frame.scalePreset * scaleFactor, maxW);
+  const targetH = frame.scalePreset === "fit" ? maxH : Math.min(frame.scalePreset * scaleFactor, maxH);
+  const { drawW, drawH } = fitAspectBox(img, targetW, targetH);
+  const dx = (width - drawW) / 2;
+  const dy = (height - drawH) / 2;
+  ctx.drawImage(img, dx, dy, drawW, drawH);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
@@ -211,8 +221,8 @@ export async function exportBentoPng(
     if (rawSvg) {
       const styled = renderStyledSvg(rawSvg, frame.markFill, `bento-${frame.id}`, null);
       const img = await loadSvgImage(styled);
-      const drawSize = Math.min(w, h) * 0.62;
-      ctx.drawImage(img, x + (w - drawSize) / 2, y + (h - drawSize) / 2, drawSize, drawSize);
+      const { drawW, drawH } = fitAspectBox(img, w * 0.72, h * 0.62);
+      ctx.drawImage(img, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH);
     }
 
     ctx.restore();

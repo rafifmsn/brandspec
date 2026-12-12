@@ -1,20 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Archive,
-  Check,
-  CopyPlus,
-  Download,
-  Frame as FrameIcon,
-  Grid,
-  Hand,
-  HelpCircle,
-  MapPin,
-  MousePointer2,
-  Redo2,
-  Search,
-  Trash2,
-  Undo2,
-} from "lucide-react";
+  RiAddLine,
+  RiArrowGoBackLine,
+  RiArrowGoForwardLine,
+  RiArtboard2Line,
+  RiCheckLine,
+  RiCursorLine,
+  RiDeleteBinLine,
+  RiDownload2Line,
+  RiFileCopyLine,
+  RiFileZipLine,
+  RiGridLine,
+  RiHand,
+  RiMapPin2Line,
+  RiQuestionLine,
+  RiSearchLine,
+  RiSubtractLine,
+} from "./components/RemixIcons";
+import {
+  Badge,
+  Button,
+  Card,
+  Input,
+  Separator,
+  TabsList,
+  TabsTrigger,
+  Textarea,
+} from "./components/starwind";
 import type {
   BentoItem,
   CanvasFrame,
@@ -38,11 +50,13 @@ import {
   exportFrameSvg,
   exportFramesZip,
 } from "./utils/export";
-import { framePctToGrid, renderStyledSvg } from "./utils/svg";
+import { extractDefaultSvgFill, framePctToGrid, renderStyledSvg } from "./utils/svg";
 import { BentoView } from "./components/BentoView";
 import { ColorPickerPopover } from "./components/ColorPickerPopover";
 
 const HELP_URL = "https://github.com/rafifmsn/brandspec/blob/main/docs/studio.md";
+const DEFAULT_SCALE = 0.5;
+const DEFAULT_PAN = { x: 170, y: 40 };
 
 const DEFAULT_SURFACE_FILL: FillValue = {
   type: "solid",
@@ -111,8 +125,8 @@ export const App: React.FC = () => {
     Record<string, { past: CanvasFrame[][]; future: CanvasFrame[][] }>
   >({});
 
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState(DEFAULT_PAN);
+  const [scale, setScale] = useState(DEFAULT_SCALE);
   const [isPanning, setIsPanning] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -436,8 +450,8 @@ export const App: React.FC = () => {
         }
         if (k === "0") {
           e.preventDefault();
-          setPan({ x: 0, y: 0 });
-          setScale(1);
+          setPan(DEFAULT_PAN);
+          setScale(DEFAULT_SCALE);
           return;
         }
       }
@@ -752,6 +766,11 @@ export const App: React.FC = () => {
     }
   };
 
+  const primaryDefaultMarkHex = useMemo(
+    () => (primaryFrame ? extractDefaultSvgFill(svgCache[primaryFrame.candidateId]) : "#000000"),
+    [primaryFrame, svgCache]
+  );
+
   const projectName = useMemo(() => {
     const tokenName = session?.tokens?.name;
     if (typeof tokenName === "string" && tokenName.trim()) {
@@ -808,7 +827,13 @@ export const App: React.FC = () => {
         <div
           id="canvas-world"
           className="canvas-world"
-          style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` }}
+          style={
+            {
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
+              "--canvas-scale": scale,
+              "--inv-scale": 1 / scale,
+            } as React.CSSProperties
+          }
         >
           {activeFrames.map((frame) => {
             const isSelected = selectedIds.includes(frame.id);
@@ -827,7 +852,7 @@ export const App: React.FC = () => {
                 style={{ left: `${frame.x}px`, top: `${frame.y}px` }}
                 onPointerDown={(e) => handleFramePointerDown(frame, e)}
               >
-                <div className="art-frame-header" style={{ maxWidth: `${frame.width}px` }}>
+                <div className="art-frame-header" style={{ maxWidth: `${frame.width * scale}px` }}>
                   {renamingId === frame.id ? (
                     <input
                       className="inline-rename-input"
@@ -940,7 +965,7 @@ export const App: React.FC = () => {
 
       {/* Floating Top Bar */}
       <header className="topbar">
-        <div className="topbar-group">
+        <div className="topbar-group topbar-brand">
           <img className="brand-logo" src="/assets/logo.svg" alt="Brandspec" />
           <span className="crumb-strong">Brandspec</span>
           <span className="crumb-sep">/</span>
@@ -950,35 +975,32 @@ export const App: React.FC = () => {
         </div>
 
         <div className="topbar-group">
-          <button
-            type="button"
-            className={`mode-pill ${viewMode === "canvas" ? "is-active" : ""}`}
-            onClick={() => setViewMode("canvas")}
-          >
-            Canvas
-          </button>
-          <button
-            type="button"
-            className={`mode-pill ${viewMode === "bento" ? "is-active" : ""}`}
-            onClick={() => {
-              setViewMode("bento");
-              setPickerTarget(null);
-            }}
-          >
-            Bento
-          </button>
+          <TabsList variant="pill">
+            <TabsTrigger
+              variant="pill"
+              active={viewMode === "canvas"}
+              onClick={() => setViewMode("canvas")}
+            >
+              Canvas
+            </TabsTrigger>
+            <TabsTrigger
+              variant="pill"
+              active={viewMode === "bento"}
+              onClick={() => {
+                setViewMode("bento");
+                setPickerTarget(null);
+              }}
+            >
+              Bento
+            </TabsTrigger>
+          </TabsList>
         </div>
 
         <div className="topbar-group">
-          <span className="round-badge tabular">
-            {session?.awaiting_agent && (
-              <span className="status-dot" title="Awaiting agent rebuild" />
-            )}
-            {activePage?.label ?? "Round 01"}
-          </span>
-          <button
-            type="button"
-            className="btn-cta"
+          <Button
+            variant="default"
+            size="sm"
+            className="font-semibold"
             disabled={!canSubmitReview}
             title={
               activePage?.readOnly
@@ -990,7 +1012,7 @@ export const App: React.FC = () => {
             onClick={handleSubmitReview}
           >
             {submitting ? "Saving..." : "Submit Review"}
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -998,21 +1020,23 @@ export const App: React.FC = () => {
       {viewMode === "canvas" && (
         <aside className="left-dock">
           <div className="panel-tabs">
-            <button
-              type="button"
-              className={`panel-tab ${leftTab === "frames" ? "is-active" : ""}`}
-              onClick={() => setLeftTab("frames")}
-            >
-              Frames
-            </button>
-            <button
-              type="button"
-              className={`panel-tab ${leftTab === "activity" ? "is-active" : ""}`}
-              onClick={() => setLeftTab("activity")}
-            >
-              <span>Activity</span>
-              {session?.awaiting_agent && <span className="status-dot" />}
-            </button>
+            <TabsList variant="segmented" className="grid-cols-2">
+              <TabsTrigger
+                variant="segmented"
+                active={leftTab === "frames"}
+                onClick={() => setLeftTab("frames")}
+              >
+                Frames
+              </TabsTrigger>
+              <TabsTrigger
+                variant="segmented"
+                active={leftTab === "activity"}
+                onClick={() => setLeftTab("activity")}
+              >
+                <span>Activity</span>
+                {session?.awaiting_agent && <span className="status-dot" />}
+              </TabsTrigger>
+            </TabsList>
           </div>
 
           {leftTab === "frames" ? (
@@ -1034,7 +1058,14 @@ export const App: React.FC = () => {
                     }}
                   >
                     <span className="layer-name">{page.label}</span>
-                    {page.readOnly && <span className="layer-meta">Archived</span>}
+                    {!page.readOnly && (
+                      <Badge
+                        variant={session?.awaiting_agent ? "warning" : "secondary"}
+                        size="sm"
+                      >
+                        {session?.awaiting_agent ? "Pending" : "Active"}
+                      </Badge>
+                    )}
                   </button>
                 ))}
               </div>
@@ -1042,14 +1073,6 @@ export const App: React.FC = () => {
               <div className="dock-section grow">
                 <div className="section-kicker-row">
                   <span className="section-kicker">Frames</span>
-                  <button
-                    type="button"
-                    className="icon-btn-xs"
-                    title="Duplicate / Add Frame (F)"
-                    onClick={duplicateOrAddFrame}
-                  >
-                    <CopyPlus size={12} />
-                  </button>
                 </div>
 
                 {filteredSidebarFrames.map((frame) => {
@@ -1072,7 +1095,7 @@ export const App: React.FC = () => {
                       }}
                       onDoubleClick={() => startRename(frame)}
                     >
-                      <FrameIcon size={12} />
+                      <RiArtboard2Line size={13} />
                       {renamingId === frame.id ? (
                         <input
                           className="inline-rename-input"
@@ -1089,9 +1112,6 @@ export const App: React.FC = () => {
                       ) : (
                         <span className="layer-name">{frame.name}</span>
                       )}
-                      <span className="layer-meta tabular">
-                        {Math.round(frame.width)}
-                      </span>
                     </div>
                   );
                 })}
@@ -1103,9 +1123,11 @@ export const App: React.FC = () => {
 
               <div className="left-footer">
                 <div className="search-bar">
-                  <Search size={12} />
-                  <input
+                  <RiSearchLine size={13} />
+                  <Input
+                    size="xs"
                     type="text"
+                    className="h-auto border-0 bg-transparent px-0 text-[11px] focus-visible:outline-none"
                     placeholder="Filter frames..."
                     value={frameQuery}
                     onChange={(e) => setFrameQuery(e.target.value)}
@@ -1118,14 +1140,14 @@ export const App: React.FC = () => {
                   rel="noreferrer"
                   title="Shortcuts and Studio Guide"
                 >
-                  <HelpCircle size={14} />
+                  <RiQuestionLine size={14} />
                 </a>
               </div>
             </>
           ) : (
             <div className="activity-list">
               {session?.awaiting_agent && (
-                <div className="activity-card">
+                <Card className="activity-card">
                   <div className="activity-head">
                     <span>Awaiting rebuild</span>
                     <span className="status-dot" />
@@ -1133,22 +1155,34 @@ export const App: React.FC = () => {
                   <div className="activity-meta">
                     Review saved. Rebuild into this directory to start the next round.
                   </div>
-                </div>
+                </Card>
               )}
 
               {activityItems.length === 0 ? (
                 <div className="empty-hint">No reviews submitted yet.</div>
               ) : (
                 activityItems.map((rev) => (
-                  <div key={rev.round} className="activity-card">
+                  <Card key={rev.round} className="activity-card">
                     <div className="activity-head">
                       <span>Round {rev.round}</span>
-                      <span className={`status-chip ${rev.status}`}>{rev.status}</span>
+                      <Badge
+                        variant={
+                          rev.status === "approve"
+                            ? "success"
+                            : rev.status === "reject"
+                              ? "error"
+                              : "warning"
+                        }
+                        size="sm"
+                        className="capitalize"
+                      >
+                        {rev.status}
+                      </Badge>
                     </div>
                     <div className="activity-meta">
                       Candidate: {rev.selected_candidate || "default"} · {rev.pins.length} pin(s)
                     </div>
-                  </div>
+                  </Card>
                 ))
               )}
             </div>
@@ -1159,39 +1193,39 @@ export const App: React.FC = () => {
       {/* Floating Vertical Tool Rail */}
       {viewMode === "canvas" && (
         <nav className="tool-rail" aria-label="Canvas tools">
-          <button
-            type="button"
-            className={`rail-tool ${effectiveTool === "select" ? "is-active" : ""}`}
+          <Button
+            variant={effectiveTool === "select" ? "accent" : "ghost"}
+            size="icon-sm"
             title="Select / Move (V)"
             onClick={() => setTool("select")}
           >
-            <MousePointer2 size={14} />
-          </button>
-          <button
-            type="button"
-            className={`rail-tool ${effectiveTool === "hand" ? "is-active" : ""}`}
+            <RiCursorLine size={15} />
+          </Button>
+          <Button
+            variant={effectiveTool === "hand" ? "accent" : "ghost"}
+            size="icon-sm"
             title="Hand / Pan (H or Space)"
             onClick={() => setTool("hand")}
           >
-            <Hand size={14} />
-          </button>
-          <button
-            type="button"
-            className={`rail-tool ${effectiveTool === "pin" ? "is-active" : ""}`}
+            <RiHand size={15} />
+          </Button>
+          <Button
+            variant={effectiveTool === "pin" ? "accent" : "ghost"}
+            size="icon-sm"
             title="Comment Pin (C)"
             onClick={() => setTool("pin")}
           >
-            <MapPin size={14} />
-          </button>
-          <div className="rail-sep" />
-          <button
-            type="button"
-            className="rail-tool"
+            <RiMapPin2Line size={15} />
+          </Button>
+          <Separator className="my-0.5 w-5" />
+          <Button
+            variant="ghost"
+            size="icon-sm"
             title="Duplicate / Add Frame (F)"
             onClick={duplicateOrAddFrame}
           >
-            <CopyPlus size={14} />
-          </button>
+            <RiFileCopyLine size={15} />
+          </Button>
         </nav>
       )}
 
@@ -1199,21 +1233,27 @@ export const App: React.FC = () => {
       {viewMode === "canvas" && (
         <aside className="right-dock">
           <div className="panel-tabs">
-            <button
-              type="button"
-              className={`panel-tab ${inspectorTab === "design" ? "is-active" : ""}`}
-              onClick={() => setInspectorTab("design")}
-            >
-              Design
-            </button>
-            <button
-              type="button"
-              className={`panel-tab ${inspectorTab === "review" ? "is-active" : ""}`}
-              onClick={() => setInspectorTab("review")}
-            >
-              <span>Review</span>
-              {pins.length > 0 && <span className="tab-count tabular">{pins.length}</span>}
-            </button>
+            <TabsList variant="segmented" className="grid-cols-2">
+              <TabsTrigger
+                variant="segmented"
+                active={inspectorTab === "design"}
+                onClick={() => setInspectorTab("design")}
+              >
+                Design
+              </TabsTrigger>
+              <TabsTrigger
+                variant="segmented"
+                active={inspectorTab === "review"}
+                onClick={() => setInspectorTab("review")}
+              >
+                <span>Review</span>
+                {pins.length > 0 && (
+                  <Badge variant="secondary" size="sm" className="h-4 px-1.5 text-[10px] tabular">
+                    {pins.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            </TabsList>
           </div>
 
           <div className="insp-scroll">
@@ -1263,16 +1303,15 @@ export const App: React.FC = () => {
 
                     <div className="prop-grid-4">
                       {(["fit", 96, 48, 24] as ScalePreset[]).map((preset) => (
-                        <button
+                        <Button
                           key={String(preset)}
-                          type="button"
-                          className={`preset-btn tabular ${
-                            primaryFrame.scalePreset === preset ? "is-active" : ""
-                          }`}
+                          variant={primaryFrame.scalePreset === preset ? "accent" : "secondary"}
+                          size="xs"
+                          className="w-full tabular"
                           onClick={() => updatePrimaryFrame({ scalePreset: preset }, true)}
                         >
                           {preset === "fit" ? "Fit" : preset}
-                        </button>
+                        </Button>
                       ))}
                     </div>
 
@@ -1284,7 +1323,7 @@ export const App: React.FC = () => {
                       }
                     >
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                        <Grid size={12} />
+                        <RiGridLine size={13} />
                         Construction Grid
                       </span>
                       <span>{primaryFrame.showGrid ? "On" : "Off"}</span>
@@ -1327,11 +1366,11 @@ export const App: React.FC = () => {
                         style={{
                           background: primaryFrame.markFill
                             ? fillToCss(primaryFrame.markFill)
-                            : "#111111",
+                            : primaryDefaultMarkHex,
                         }}
                       />
                       <span className="color-label tabular">
-                        {fillSummaryLabel(primaryFrame.markFill, "Compiled")}
+                        {fillSummaryLabel(primaryFrame.markFill, primaryDefaultMarkHex)}
                       </span>
                       <span className="color-alpha tabular">
                         {fillOpacityPercent(primaryFrame.markFill)}%
@@ -1352,18 +1391,19 @@ export const App: React.FC = () => {
                   <div className="section-kicker">Decision</div>
                   <div className="decision-row">
                     {(["revise", "reject"] as ReviewStatus[]).map((st) => (
-                      <button
+                      <Button
                         key={st}
-                        type="button"
-                        className={`decision-pill ${status === st ? "is-active" : ""}`}
+                        variant={status === st ? "accent" : "secondary"}
+                        size="sm"
+                        className="w-full"
                         onClick={() => setStatus(st)}
                       >
                         {st[0].toUpperCase() + st.slice(1)}
-                      </button>
+                      </Button>
                     ))}
                   </div>
-                  <textarea
-                    className="round-message-input"
+                  <Textarea
+                    size="sm"
                     rows={3}
                     placeholder="Round note for the agent (required if no pins are placed)..."
                     value={roundMessage}
@@ -1376,14 +1416,14 @@ export const App: React.FC = () => {
                   <div className="section-kicker-row">
                     <span className="section-kicker">Pins ({pins.length})</span>
                     {pins.length > 0 && (
-                      <button
-                        type="button"
-                        className="icon-btn-xs"
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
                         title="Clear all pins"
                         onClick={() => setPins([])}
                       >
-                        <Trash2 size={12} />
-                      </button>
+                        <RiDeleteBinLine size={13} />
+                      </Button>
                     )}
                   </div>
 
@@ -1393,7 +1433,7 @@ export const App: React.FC = () => {
                     </div>
                   ) : (
                     pins.map((pin) => (
-                      <div
+                      <Card
                         key={pin.id}
                         className={`pin-card ${activePinId === pin.id ? "is-active" : ""}`}
                         onClick={() => setActivePinId(pin.id)}
@@ -1403,21 +1443,22 @@ export const App: React.FC = () => {
                           <span className="pin-coords tabular">
                             {pin.x_grid}, {pin.y_grid}
                           </span>
-                          <button
-                            type="button"
-                            className="icon-btn-xs"
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
                             title="Delete pin"
                             onClick={(e) => {
                               e.stopPropagation();
                               renumberAndRemovePin(pin.id);
                             }}
                           >
-                            <Trash2 size={11} />
-                          </button>
+                            <RiDeleteBinLine size={12} />
+                          </Button>
                         </div>
-                        <textarea
-                          className="pin-input"
+                        <Textarea
+                          size="sm"
                           rows={2}
+                          className="pin-input"
                           placeholder="Add revision note..."
                           value={pin.comment}
                           onChange={(e) => {
@@ -1427,7 +1468,7 @@ export const App: React.FC = () => {
                             );
                           }}
                         />
-                      </div>
+                      </Card>
                     ))
                   )}
                 </div>
@@ -1451,33 +1492,36 @@ export const App: React.FC = () => {
           <div className="insp-footer">
             {selectedFrames.length === 1 && primaryFrame ? (
               <div className="export-row">
-                <button
-                  type="button"
-                  className="btn-secondary"
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full"
                   onClick={() => {
                     const raw = svgCache[primaryFrame.candidateId];
                     if (raw) exportFramePng(primaryFrame, raw);
                   }}
                 >
-                  <Download size={12} />
+                  <RiDownload2Line size={13} />
                   <span>PNG</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn-secondary"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full"
                   onClick={() => {
                     const raw = svgCache[primaryFrame.candidateId];
                     if (raw) exportFrameSvg(primaryFrame, raw);
                   }}
                 >
-                  <Download size={12} />
+                  <RiDownload2Line size={13} />
                   <span>SVG</span>
-                </button>
+                </Button>
               </div>
             ) : (
-              <button
-                type="button"
-                className="btn-secondary"
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
                 disabled={exportTargets.length === 0}
                 onClick={() =>
                   exportFramesZip(
@@ -1487,12 +1531,12 @@ export const App: React.FC = () => {
                   )
                 }
               >
-                <Archive size={12} />
+                <RiFileZipLine size={13} />
                 <span>
                   Export ZIP ({exportTargets.length}{" "}
                   {exportTargets.length === 1 ? "frame" : "frames"})
                 </span>
-              </button>
+              </Button>
             )}
           </div>
         </aside>
@@ -1505,7 +1549,11 @@ export const App: React.FC = () => {
           value={
             pickerTarget === "surface"
               ? primaryFrame.surfaceFill
-              : primaryFrame.markFill ?? { type: "solid", color: "#111111", opacity: 1 }
+              : primaryFrame.markFill ?? {
+                  type: "solid",
+                  color: primaryDefaultMarkHex,
+                  opacity: 1,
+                }
           }
           allowReset={pickerTarget === "mark" && primaryFrame.markFill !== null}
           onReset={() => updatePrimaryFrame({ markFill: null }, true)}
@@ -1525,52 +1573,55 @@ export const App: React.FC = () => {
       {viewMode === "canvas" && (
         <div className="bottom-bar">
           <div className="zoom-pill">
-            <button
-              type="button"
-              className="zoom-btn"
+            <Button
+              variant="ghost"
+              size="icon-sm"
               disabled={!canUndo}
               title="Undo (Ctrl+Z)"
               onClick={handleUndo}
             >
-              <Undo2 size={13} />
-            </button>
-            <button
-              type="button"
-              className="zoom-btn"
+              <RiArrowGoBackLine size={14} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
               disabled={!canRedo}
               title="Redo (Ctrl+Y)"
               onClick={handleRedo}
             >
-              <Redo2 size={13} />
-            </button>
+              <RiArrowGoForwardLine size={14} />
+            </Button>
           </div>
 
           <div className="zoom-pill tabular">
-            <button
-              type="button"
-              className="zoom-btn"
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              title="Zoom out"
               onClick={() => setScale((s) => Math.max(0.2, s * 0.85))}
             >
-              -
-            </button>
-            <button
-              type="button"
-              className="zoom-btn"
-              title="Reset zoom (Ctrl+0)"
+              <RiSubtractLine size={13} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="xs"
+              className="h-7 min-w-11 px-2 tabular"
+              title="Reset zoom to 50% (Ctrl+0)"
               onClick={() => {
-                setPan({ x: 0, y: 0 });
-                setScale(1);
+                setPan(DEFAULT_PAN);
+                setScale(DEFAULT_SCALE);
               }}
             >
               {Math.round(scale * 100)}%
-            </button>
-            <button
-              type="button"
-              className="zoom-btn"
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              title="Zoom in"
               onClick={() => setScale((s) => Math.min(3.5, s * 1.15))}
             >
-              +
-            </button>
+              <RiAddLine size={13} />
+            </Button>
           </div>
         </div>
       )}
@@ -1578,15 +1629,15 @@ export const App: React.FC = () => {
       {/* Wait Mode Overlay */}
       {waitClosedDesc && (
         <div className="wait-closed-layer" role="dialog" aria-modal="true">
-          <div className="wait-closed-card">
-            <Check size={22} />
+          <Card variant="popover" className="wait-closed-card">
+            <RiCheckLine size={22} className="text-success" />
             <h2>Review submitted</h2>
             <p>{waitClosedDesc}</p>
             <p>
               Return to your terminal or agent. Run <code>brandspec review</code> without{" "}
               <code>--wait</code> to keep Studio open across rounds.
             </p>
-          </div>
+          </Card>
         </div>
       )}
     </div>

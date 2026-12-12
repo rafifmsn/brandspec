@@ -330,20 +330,24 @@ def render_fill_defs_and_attr(
 
 def render_svg_doc(
     svg_d: str,
-    canvas_size: int,
+    canvas_size: int | tuple[int, int],
     fill: FillSpec | str = "#000000",
     background: str | None = None,
     extra_before: str = "",
     title: str = "",
 ) -> str:
     """Wrap an SVG path string into a standalone SVG document."""
-    bg = f'<rect width="{canvas_size}" height="{canvas_size}" fill="{background}"/>' if background else ""
+    if isinstance(canvas_size, tuple):
+        canvas_w, canvas_h = int(canvas_size[0]), int(canvas_size[1])
+    else:
+        canvas_w = canvas_h = int(canvas_size)
+    bg = f'<rect width="{canvas_w}" height="{canvas_h}" fill="{background}"/>' if background else ""
     title_el = f"<title>{title}</title>" if title else ""
     defs_el, fill_attr = render_fill_defs_and_attr(fill)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" '
-        f'viewBox="0 0 {canvas_size} {canvas_size}" '
-        f'width="{canvas_size}" height="{canvas_size}">'
+        f'viewBox="0 0 {canvas_w} {canvas_h}" '
+        f'width="{canvas_w}" height="{canvas_h}">'
         f"{title_el}{defs_el}{bg}{extra_before}"
         f'<path d="{svg_d}" fill="{fill_attr}" fill-rule="nonzero"/>'
         f"</svg>"

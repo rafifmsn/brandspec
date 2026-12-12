@@ -28,23 +28,23 @@ Sweep configurations stay external via CLI `--set` flags or a separate `sweep.js
 
 ## Studio Visual Design System and Anti-Slop Rules
 
-The `studio` web interface follows the exact monochrome obsidian and graphite aesthetic established in the repository's reference UIs (`rafifmsn/exchange` and `Celerum`).
+The `studio` web interface uses Starwind UI components (`tailwind-variants`) styled with Tailwind CSS v4 dark-mode tokens from `frontend/src/styles/starwind.css` and inline SVG Remix Icons (`frontend/src/components/RemixIcons.tsx`).
 Implementing agents must adhere strictly to these tokens and constraints:
 
-| Token | Value | Role |
+| Token | Dark Value | Role |
 | :--- | :--- | :--- |
-| `--bg-canvas` | `#0b0c0e` | Root viewport background |
-| `--bg-surface` | `#121316` | Primary cards and stage panels |
-| `--bg-elevated` | `#181a1f` | Inputs, hover states, and recessed wells |
-| `--border-hairline` | `#26282e` | Default `1px solid` hairline dividers and card edges |
-| `--border-active` | `#3a3e47` | Hover, focus, and selected state borders |
-| `--text-primary` | `#f3f4f6` | Headings, active labels, and primary metrics |
-| `--text-secondary` | `#9ca3af` | Subtitles, descriptions, and secondary labels |
-| `--text-muted` | `#6b7280` | Axis markers and quiet captions |
-| `--btn-primary-bg` | `linear-gradient(180deg, #ffffff 0%, #e5e7eb 100%)` | Primary submit and active filter pills (ink `#0b0c0e`) |
-| `--btn-secondary-bg` | `linear-gradient(180deg, #1d1f24 0%, #15171b 100%)` | Secondary buttons and view toggles (ink `#e5e7eb`) |
+| `--background` | `oklch(0.125 0 0)` | Root viewport background |
+| `--sidebar-background` | `oklch(0.155 0 0)` | Floating docks, topbar pills, and tool rail |
+| `--card` | `oklch(0.165 0 0)` | Secondary buttons, inputs, and recessed wells |
+| `--popover` | `oklch(0.195 0 0)` | Floating popovers and dialogs |
+| `--secondary` | `oklch(0.22 0 0)` | Hover surfaces and sidebar active items (`--sidebar-accent`) |
+| `--accent` | `oklch(0.265 0 0)` | Active monochrome tabs, tools, and toggle controls |
+| `--border` | `oklch(1 0 0 / 8%)` | Default `1px solid` hairline dividers and panel edges |
+| `--input` | `oklch(1 0 0 / 13%)` | Interactive control and active state borders |
+| `--foreground` | `oklch(0.96 0 0)` | Primary text and high-contrast submit CTA background |
+| `--muted-foreground` | `oklch(0.68 0 0)` | Secondary labels, inactive tabs, and quiet metadata |
 
-Typography uses a single sans-serif family throughout (`"Inter", system-ui, -apple-system, "Segoe UI", sans-serif`).
+Typography uses a single sans-serif family throughout (`"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif`).
 Do not load or pair a monospace font anywhere in the UI; apply `font-variant-numeric: tabular-nums` on the same sans-serif font for all coordinates, ratios, and counts.
 Reject AI-slop clutter: omit decorative status dots, sparkle icons, gradient text, nested cards-inside-cards, unrequested notification bells, and filler copy.
 Use clean `16px` to `24px` panel spacing, `1px` hairline separation, and clear functional controls only.

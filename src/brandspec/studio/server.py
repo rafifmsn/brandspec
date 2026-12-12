@@ -21,22 +21,10 @@ from ..core.rounds import (
     ALLOWED_CANDIDATE_FILES,
     ROUND_DIR_RE,
     candidate_dir_map,
+    resolve_primary_svg,
     snapshot_round_candidates,
 )
 
-ALLOWED_KIT_FILES = {
-    "tokens.spec.json",
-    "tokens.css",
-    "logo-dark.svg",
-    "logo-light.svg",
-    "logo-mono.svg",
-    "favicon.ico",
-    "apple-touch-icon.png",
-    "icon-192.png",
-    "icon-512.png",
-    "icon-maskable-512.png",
-    "og-card.png",
-}
 VALID_STATUSES = {"approve", "revise", "reject"}
 ROUND_RE = re.compile(r"^review\.round-(\d+)\.json$")
 
@@ -92,17 +80,12 @@ def discover_candidates(
     url_base: str = "/api/candidates",
 ) -> list[dict[str, Any]]:
     """Discover single or multi-candidate compiled directories inside root_dir."""
-    root = root_dir.resolve()
-    dirs: list[tuple[str, Path]] = []
-    if (root / "logo.svg").is_file():
-        dirs.append(("default", root))
-    else:
-        for child in sorted(root.iterdir(), key=lambda p: p.name):
-            if child.is_dir() and child.name != "rounds" and (child / "logo.svg").is_file():
-                dirs.append((child.name, child))
-
+    cdirs = candidate_dir_map(root_dir)
     candidates: list[dict[str, Any]] = []
-    for raw_cid, cdir in dirs:
+    for raw_cid, cdir in cdirs.items():
+        primary_svg = resolve_primary_svg(cdir)
+        if primary_svg is None:
+            continue
         cid = f"{id_prefix}{raw_cid}"
         meta = _read_json_if_exists(cdir / "meta.json")
         metrics = _read_json_if_exists(cdir / "metrics.json")
@@ -122,12 +105,7 @@ def discover_candidates(
                 "metrics": metrics,
                 "spec": spec,
                 "files": {
-                    "logo_svg": f"{url_base}/{raw_cid}/logo.svg",
-                    "sheet_png": (
-                        f"{url_base}/{raw_cid}/sheet.png"
-                        if (cdir / "sheet.png").is_file()
-                        else None
-                    ),
+                    "logo_svg": f"{url_base}/{raw_cid}/{primary_svg}",
                     "overlay_svg": (
                         f"{url_base}/{raw_cid}/overlay.svg" if has_overlay else None
                     ),
@@ -270,7 +248,9 @@ class StudioState:
     def _latest_candidate_mtime(self) -> float:
         latest = 0.0
         for cdir in candidate_dir_map(self.root_dir).values():
-            for fname in ("logo.svg", "meta.json"):
+            primary = resolve_primary_svg(cdir)
+            names = (primary, "meta.json") if primary else ("meta.json",)
+            for fname in names:
                 fpath = cdir / fname
                 if fpath.is_file():
                     latest = max(latest, fpath.stat().st_mtime)
@@ -282,11 +262,6 @@ class StudioState:
             review_state = _load_review_state(self.root_dir)
             variants = _read_json_if_exists(self.root_dir / "variants.json")
             tokens = _read_json_if_exists(self.root_dir / "tokens.spec.json")
-            kit_files = {
-                name: f"/api/kit/{name}"
-                for name in sorted(ALLOWED_KIT_FILES)
-                if (self.root_dir / name).is_file()
-            }
             review_path = self.root_dir / "review.json"
             latest_asset_mtime = self._latest_candidate_mtime()
             awaiting_agent = (
@@ -301,7 +276,6 @@ class StudioState:
                 "round_groups": discover_round_groups(self.root_dir),
                 "variants": variants if isinstance(variants, list) else None,
                 "tokens": tokens if isinstance(tokens, dict) else None,
-                "kit": kit_files if kit_files else None,
                 "studio": studio_state if isinstance(studio_state, dict) else None,
                 "awaiting_agent": awaiting_agent,
                 "wait_mode": self.wait_mode,
@@ -472,27 +446,6 @@ class StudioHandler(BaseHTTPRequestHandler):
             mime, _ = mimetypes.guess_type(target.name)
             if target.suffix == ".svg":
                 mime = "image/svg+xml; charset=utf-8"
-            elif target.suffix == ".json":
-                mime = "application/json; charset=utf-8"
-            elif mime is None:
-                mime = "application/octet-stream"
-            self._send_bytes(HTTPStatus.OK, mime, target.read_bytes())
-            return
-
-        if req_path.startswith("/api/kit/"):
-            rel = req_path[len("/api/kit/") :]
-            if not rel or "/" in rel or "\\" in rel or ".." in rel or rel not in ALLOWED_KIT_FILES:
-                self._send_json(HTTPStatus.FORBIDDEN, {"error": "Invalid kit artifact path"})
-                return
-            target = (self.state.root_dir / rel).resolve()
-            if not _is_within(self.state.root_dir, target) or not target.is_file():
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Kit artifact not found"})
-                return
-            mime, _ = mimetypes.guess_type(target.name)
-            if target.suffix == ".svg":
-                mime = "image/svg+xml; charset=utf-8"
-            elif target.suffix == ".css":
-                mime = "text/css; charset=utf-8"
             elif target.suffix == ".json":
                 mime = "application/json; charset=utf-8"
             elif mime is None:
