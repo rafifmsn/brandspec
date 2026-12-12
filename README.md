@@ -72,7 +72,7 @@ npx skills add rafifmsn/brandspec
 
 ## Documentation
 
-- [CLI and Specification Reference](docs/reference.md): Full CLI command table, grid/shape DSL reference, and Python library export API.
+- [CLI and Specification Reference](docs/reference.md): CLI command table, grid/shape DSL reference, and Python library export API.
 - [Studio Guide](docs/studio.md): Infinite-canvas shortcuts, solid/gradient pickers, round branching, and Bento exports.
 - [Architecture Decisions](docs/decisions.md): Design trade-offs and runtime constraints.
 
