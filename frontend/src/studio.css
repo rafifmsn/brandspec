@@ -125,7 +125,7 @@
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: calc(6px * var(--inv-scale, 1));
 }
 
 .art-frame-header {
@@ -135,6 +135,8 @@
   gap: 8px;
   padding: 0 2px;
   min-height: 18px;
+  transform: scale(var(--inv-scale, 1));
+  transform-origin: bottom left;
 }
 
 .art-frame-title {
@@ -241,6 +243,7 @@
   background: #ffffff;
   border: 1.5px solid var(--studio-primary);
   border-radius: 2px;
+  transform: scale(var(--inv-scale, 1));
   z-index: 4;
 }
 
@@ -251,13 +254,15 @@
 
 .dim-pill {
   align-self: center;
-  margin-top: 2px;
+  margin-top: calc(2px * var(--inv-scale, 1));
   padding: 2px 7px;
   border-radius: 4px;
   background: var(--studio-primary);
   color: #ffffff;
   font-size: 10px;
   font-weight: 600;
+  transform: scale(var(--inv-scale, 1));
+  transform-origin: top center;
 }
 
 /* Pin dots */
@@ -265,7 +270,8 @@
   position: absolute;
   width: 22px;
   height: 22px;
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -100%) scale(var(--inv-scale, 1));
+  transform-origin: bottom center;
   border-radius: 999px 999px 999px 2px;
   background: var(--studio-primary);
   border: 2px solid #ffffff;
@@ -281,7 +287,7 @@
 
 .pin-dot.is-active {
   background: #2563eb;
-  transform: translate(-50%, -100%) scale(1.12);
+  transform: translate(-50%, -100%) scale(calc(var(--inv-scale, 1) * 1.12));
 }
 
 /* Floating Top Bar */
@@ -1429,7 +1435,8 @@
 
 .bento-card {
   position: relative;
-  border: 1px solid var(--border-hairline);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--border-hairline);
   border-radius: 12px;
   padding: 14px;
   display: flex;
@@ -1437,11 +1444,11 @@
   justify-content: space-between;
   cursor: grab;
   overflow: hidden;
-  transition: border-color 0.12s ease, opacity 0.12s ease;
+  transition: box-shadow 0.12s ease, opacity 0.12s ease;
 }
 
 .bento-card:hover {
-  border-color: var(--border-strong);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
 .bento-card.is-dragging {
@@ -1530,14 +1537,43 @@
   display: block;
 }
 
+.bento-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.34) 36%,
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+  z-index: 1;
+}
+
+.bento-card:hover::after {
+  opacity: 1;
+}
+
 .bento-card-meta {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-size: 11px;
+  font-weight: 500;
   color: #ffffff;
-  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.bento-card:hover .bento-card-meta {
+  opacity: 1;
 }
 
 .bento-card-meta span:first-child {

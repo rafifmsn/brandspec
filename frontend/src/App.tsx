@@ -55,6 +55,8 @@ import { BentoView } from "./components/BentoView";
 import { ColorPickerPopover } from "./components/ColorPickerPopover";
 
 const HELP_URL = "https://github.com/rafifmsn/brandspec/blob/main/docs/studio.md";
+const DEFAULT_SCALE = 0.5;
+const DEFAULT_PAN = { x: 170, y: 40 };
 
 const DEFAULT_SURFACE_FILL: FillValue = {
   type: "solid",
@@ -123,8 +125,8 @@ export const App: React.FC = () => {
     Record<string, { past: CanvasFrame[][]; future: CanvasFrame[][] }>
   >({});
 
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [scale, setScale] = useState(1);
+  const [pan, setPan] = useState(DEFAULT_PAN);
+  const [scale, setScale] = useState(DEFAULT_SCALE);
   const [isPanning, setIsPanning] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -448,8 +450,8 @@ export const App: React.FC = () => {
         }
         if (k === "0") {
           e.preventDefault();
-          setPan({ x: 0, y: 0 });
-          setScale(1);
+          setPan(DEFAULT_PAN);
+          setScale(DEFAULT_SCALE);
           return;
         }
       }
@@ -825,7 +827,13 @@ export const App: React.FC = () => {
         <div
           id="canvas-world"
           className="canvas-world"
-          style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` }}
+          style={
+            {
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
+              "--canvas-scale": scale,
+              "--inv-scale": 1 / scale,
+            } as React.CSSProperties
+          }
         >
           {activeFrames.map((frame) => {
             const isSelected = selectedIds.includes(frame.id);
@@ -844,7 +852,7 @@ export const App: React.FC = () => {
                 style={{ left: `${frame.x}px`, top: `${frame.y}px` }}
                 onPointerDown={(e) => handleFramePointerDown(frame, e)}
               >
-                <div className="art-frame-header" style={{ maxWidth: `${frame.width}px` }}>
+                <div className="art-frame-header" style={{ maxWidth: `${frame.width * scale}px` }}>
                   {renamingId === frame.id ? (
                     <input
                       className="inline-rename-input"
@@ -1104,9 +1112,6 @@ export const App: React.FC = () => {
                       ) : (
                         <span className="layer-name">{frame.name}</span>
                       )}
-                      <span className="layer-meta tabular">
-                        {Math.round(frame.width)}
-                      </span>
                     </div>
                   );
                 })}
@@ -1169,7 +1174,7 @@ export const App: React.FC = () => {
                               : "warning"
                         }
                         size="sm"
-                        className="uppercase tracking-wider"
+                        className="capitalize"
                       >
                         {rev.status}
                       </Badge>
@@ -1601,10 +1606,10 @@ export const App: React.FC = () => {
               variant="ghost"
               size="xs"
               className="h-7 min-w-11 px-2 tabular"
-              title="Reset zoom (Ctrl+0)"
+              title="Reset zoom to 50% (Ctrl+0)"
               onClick={() => {
-                setPan({ x: 0, y: 0 });
-                setScale(1);
+                setPan(DEFAULT_PAN);
+                setScale(DEFAULT_SCALE);
               }}
             >
               {Math.round(scale * 100)}%
