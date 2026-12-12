@@ -79,20 +79,24 @@ brandspec/
 
 Requires Python 3.11 to 3.13 and [`uv`](https://docs.astral.sh/uv/).
 
-Install the CLI globally from PyPI:
+#### Step 1: Install the CLI
+
+Choose one of the following installation methods:
+
+**Global install from PyPI (recommended):**
 
 ```bash
 uv tool install brandspec
 brandspec archetypes
 ```
 
-Or run directly in one command with `uvx`:
+**Or run without installing via `uvx`:**
 
 ```bash
 uvx brandspec archetypes
 ```
 
-Or run locally from a clone:
+**Or run locally from a cloned repository:**
 
 ```bash
 uv sync --extra dev
@@ -102,7 +106,7 @@ uv run brandspec build spec.json --out-dir out/ribbon-weave
 uv run brandspec check spec.json
 ```
 
-Install the bundled agent skill:
+#### Step 2: Install the Agent Skill
 
 ```bash
 npx skills add rafifmsn/brandspec
