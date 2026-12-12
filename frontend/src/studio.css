@@ -1,71 +1,84 @@
-:root {
-  color-scheme: dark;
-  --bg-canvas: #0b0c0e;
-  --bg-panel: rgba(18, 19, 22, 0.94);
-  --bg-elevated: #181a1f;
-  --bg-hover: #21242b;
-  --border-hairline: #26282e;
-  --border-strong: #363942;
-  --accent: #3b82f6;
-  --accent-soft: rgba(59, 130, 246, 0.16);
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --text-primary: #f3f4f6;
-  --text-secondary: #9ca3af;
-  --text-muted: #646b78;
-  --radius-panel: 12px;
-  --radius-sm: 6px;
+:root,
+.dark {
+  --bg-canvas: var(--background);
+  --bg-panel: color-mix(in oklab, var(--sidebar-background) 94%, transparent);
+  --bg-elevated: var(--card);
+  --bg-hover: var(--secondary);
+  --border-hairline: var(--border);
+  --border-strong: var(--input);
+  --studio-primary: var(--primary);
+  --studio-primary-accent: var(--primary-accent);
+  --studio-primary-soft: color-mix(in oklab, var(--primary) 18%, transparent);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --text-muted: color-mix(in oklab, var(--muted-foreground) 72%, var(--background));
+  --radius-panel: calc(var(--radius) + 0.125rem);
+  --radius-sm: calc(var(--radius) - 0.25rem);
   --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.48);
-  --font-sans: "Inter", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: -0.008em;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: inherit;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
 }
 
-[hidden] {
-  display: none !important;
-}
-
-html,
-body,
-#root {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg-canvas);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: -0.008em;
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
-}
-
-button,
-input,
-textarea,
-select {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  color: inherit;
-}
-
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
+@layer components {
 .tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -76,7 +89,7 @@ input[type="number"] {
   inset: 0;
   overflow: hidden;
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(circle, #252830 1px, transparent 1px);
+  background-image: radial-gradient(circle, oklch(1 0 0 / 9%) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -135,7 +148,7 @@ input[type="number"] {
 }
 
 .art-frame.is-selected .art-frame-title {
-  color: var(--accent);
+  color: var(--studio-primary);
 }
 
 .inline-rename-input {
@@ -144,11 +157,12 @@ input[type="number"] {
   height: 20px;
   padding: 0 5px;
   border-radius: 4px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--studio-primary);
   background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 11px;
   outline: none;
+  box-shadow: none;
   user-select: text;
 }
 
@@ -162,8 +176,8 @@ input[type="number"] {
 }
 
 .art-frame.is-selected .art-frame-body {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--studio-primary);
+  box-shadow: 0 0 0 1px var(--studio-primary);
 }
 
 .art-frame-clip {
@@ -225,7 +239,7 @@ input[type="number"] {
   width: 8px;
   height: 8px;
   background: #ffffff;
-  border: 1.5px solid var(--accent);
+  border: 1.5px solid var(--studio-primary);
   border-radius: 2px;
   z-index: 4;
 }
@@ -240,7 +254,7 @@ input[type="number"] {
   margin-top: 2px;
   padding: 2px 7px;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--studio-primary);
   color: #ffffff;
   font-size: 10px;
   font-weight: 600;
@@ -253,7 +267,7 @@ input[type="number"] {
   height: 22px;
   transform: translate(-50%, -100%);
   border-radius: 999px 999px 999px 2px;
-  background: var(--accent);
+  background: var(--studio-primary);
   border: 2px solid #ffffff;
   color: #ffffff;
   font-size: 10px;
@@ -276,7 +290,7 @@ input[type="number"] {
   top: 12px;
   left: 12px;
   right: 12px;
-  height: 44px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -286,36 +300,44 @@ input[type="number"] {
 
 .topbar-group {
   pointer-events: auto;
-  height: 44px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 3px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   background: var(--bg-panel);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-panel);
+  border-radius: calc(var(--radius) - 0.0625rem);
   box-shadow: var(--shadow-panel);
   flex-wrap: nowrap;
 }
 
+.topbar-group.topbar-brand {
+  padding: 0 11px 0 7px;
+  gap: 7px;
+}
+
 .brand-logo {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 5px;
   display: block;
 }
 
 .crumb-strong {
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .crumb-sep {
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .crumb-muted {
+  font-size: 12px;
   color: var(--text-secondary);
   max-width: 180px;
   overflow: hidden;
@@ -416,7 +438,7 @@ input[type="number"] {
 /* Left Floating Dock */
 .left-dock {
   position: fixed;
-  top: 68px;
+  top: 60px;
   left: 12px;
   bottom: 12px;
   width: 236px;
@@ -521,8 +543,8 @@ input[type="number"] {
 }
 
 .layer-row.is-active {
-  background: var(--accent-soft);
-  color: var(--text-primary);
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
 }
 
 .layer-name {
@@ -562,10 +584,12 @@ input[type="number"] {
 .search-bar input {
   width: 100%;
   border: 0;
+  padding: 0;
   background: transparent;
   color: var(--text-primary);
   font-size: 11px;
   outline: none;
+  box-shadow: none;
   user-select: text;
 }
 
@@ -626,7 +650,7 @@ input[type="number"] {
 
 .status-chip.approve { background: rgba(34, 197, 94, 0.16); color: var(--success); }
 .status-chip.revise { background: rgba(245, 158, 11, 0.16); color: var(--warning); }
-.status-chip.reject { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
+.status-chip.reject { background: rgba(239, 68, 68, 0.16); color: var(--error); }
 
 .activity-meta {
   font-size: 11px;
@@ -636,7 +660,7 @@ input[type="number"] {
 /* Floating Vertical Tool Rail */
 .tool-rail {
   position: fixed;
-  top: 68px;
+  top: 60px;
   left: 260px;
   width: 40px;
   padding: 6px;
@@ -670,8 +694,8 @@ input[type="number"] {
 }
 
 .rail-tool.is-active {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--studio-primary-soft);
+  color: var(--studio-primary);
 }
 
 .rail-sep {
@@ -684,7 +708,7 @@ input[type="number"] {
 /* Right Floating Inspector */
 .right-dock {
   position: fixed;
-  top: 68px;
+  top: 60px;
   right: 12px;
   bottom: 12px;
   width: 272px;
@@ -739,8 +763,8 @@ input[type="number"] {
 }
 
 .prop-field.compact {
-  height: 26px;
-  padding: 0 6px;
+  height: 28px;
+  padding: 0 8px;
 }
 
 .prop-label {
@@ -753,11 +777,13 @@ input[type="number"] {
   width: 100%;
   min-width: 0;
   border: 0;
+  padding: 0;
   background: transparent;
   color: var(--text-primary);
   font-size: 11px;
   text-align: right;
   outline: none;
+  box-shadow: none;
   user-select: text;
 }
 
@@ -777,8 +803,8 @@ input[type="number"] {
 }
 
 .preset-btn.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--studio-primary-soft);
+  border-color: var(--studio-primary);
   color: var(--text-primary);
 }
 
@@ -797,8 +823,9 @@ input[type="number"] {
 }
 
 .toggle-row.is-active {
-  border-color: var(--accent);
-  color: var(--text-primary);
+  border-color: var(--input);
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 
 .color-row {
@@ -823,7 +850,8 @@ input[type="number"] {
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  border: 1px solid var(--border-strong);
+  border: 0;
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 10%);
   flex-shrink: 0;
 }
 
@@ -862,7 +890,7 @@ input[type="number"] {
 }
 
 .round-message-input:focus {
-  border-color: var(--accent);
+  border-color: var(--studio-primary);
 }
 
 .decision-pill {
@@ -877,8 +905,8 @@ input[type="number"] {
 }
 
 .decision-pill.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--studio-primary);
+  background: var(--studio-primary-soft);
   color: var(--text-primary);
 }
 
@@ -893,7 +921,7 @@ input[type="number"] {
 }
 
 .pin-card.is-active {
-  border-color: var(--accent);
+  border-color: var(--studio-primary);
 }
 
 .pin-card-head {
@@ -906,7 +934,7 @@ input[type="number"] {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--studio-primary);
   color: #ffffff;
   font-size: 10px;
   font-weight: 700;
@@ -936,7 +964,7 @@ input[type="number"] {
 }
 
 .pin-input:focus {
-  border-color: var(--accent);
+  border-color: var(--studio-primary);
 }
 
 .insp-footer {
@@ -977,7 +1005,7 @@ input[type="number"] {
 }
 
 .submit-error {
-  color: var(--danger);
+  color: var(--error);
   font-size: 11px;
   padding: 6px 8px;
   border-radius: 6px;
@@ -1073,7 +1101,7 @@ input[type="number"] {
 }
 
 .gradient-stop.is-selected {
-  box-shadow: 0 0 0 2px var(--accent), 0 1px 5px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 0 2px var(--studio-primary), 0 1px 5px rgba(0, 0, 0, 0.8);
   z-index: 2;
 }
 
@@ -1099,8 +1127,8 @@ input[type="number"] {
 }
 
 .btn-stop-delete:hover:not(:disabled) {
-  border-color: var(--danger);
-  color: var(--danger);
+  border-color: var(--error);
+  color: var(--error);
 }
 
 .btn-stop-delete:disabled {
@@ -1112,7 +1140,8 @@ input[type="number"] {
   position: relative;
   height: 120px;
   border-radius: 6px;
-  border: 1px solid var(--border-hairline);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   cursor: crosshair;
 }
@@ -1310,10 +1339,12 @@ input[type="number"] {
 .bento-search input {
   width: 100%;
   border: 0;
+  padding: 0;
   background: transparent;
   color: var(--text-primary);
   font-size: 11px;
   outline: none;
+  box-shadow: none;
   user-select: text;
 }
 
@@ -1356,8 +1387,8 @@ input[type="number"] {
 }
 
 .bento-check-row.is-checked .bento-checkbox {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--studio-primary);
+  border-color: var(--studio-primary);
   color: #ffffff;
 }
 
@@ -1418,8 +1449,8 @@ input[type="number"] {
 }
 
 .bento-card.is-drag-over {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--studio-primary);
+  box-shadow: 0 0 0 1px var(--studio-primary);
 }
 
 .bento-card.span-2x2 {
@@ -1549,7 +1580,7 @@ input[type="number"] {
   width: 380px;
   padding: 24px;
   border-radius: 14px;
-  background: #121316;
+  background: var(--popover);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-panel);
   text-align: center;
@@ -1568,4 +1599,5 @@ input[type="number"] {
   margin: 0;
   color: var(--text-secondary);
   font-size: 12px;
+}
 }

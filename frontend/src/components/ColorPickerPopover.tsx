@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw, Trash2, X } from "lucide-react";
+import { RiCloseLine, RiDeleteBinLine, RiResetLeftLine } from "./RemixIcons";
+import { Button, Card, TabsList, TabsTrigger } from "./starwind";
 import type { FillValue, GradientStop } from "../types";
 import {
   clamp,
@@ -252,7 +253,8 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
   }, [value]);
 
   return (
-    <div
+    <Card
+      variant="popover"
       className="picker-popover"
       role="dialog"
       aria-label={title}
@@ -269,37 +271,37 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
         <span className="picker-title">{title}</span>
         <div className="picker-head-actions">
           {allowReset && onReset && (
-            <button
-              type="button"
-              className="icon-btn-xs"
+            <Button
+              variant="ghost"
+              size="icon-xs"
               title="Reset to compiled fill"
               onClick={onReset}
             >
-              <RotateCcw size={12} />
-            </button>
+              <RiResetLeftLine size={13} />
+            </Button>
           )}
-          <button type="button" className="icon-btn-xs" title="Close" onClick={onClose}>
-            <X size={13} />
-          </button>
+          <Button variant="ghost" size="icon-xs" title="Close" onClick={onClose}>
+            <RiCloseLine size={15} />
+          </Button>
         </div>
       </div>
 
-      <div className="picker-tabs">
-        <button
-          type="button"
-          className={`picker-tab ${value.type === "solid" ? "is-active" : ""}`}
+      <TabsList variant="segmented" className="grid-cols-2">
+        <TabsTrigger
+          variant="segmented"
+          active={value.type === "solid"}
           onClick={() => switchMode("solid")}
         >
           Solid
-        </button>
-        <button
-          type="button"
-          className={`picker-tab ${value.type === "gradient" ? "is-active" : ""}`}
+        </TabsTrigger>
+        <TabsTrigger
+          variant="segmented"
+          active={value.type === "gradient"}
           onClick={() => switchMode("gradient")}
         >
           Gradient
-        </button>
-      </div>
+        </TabsTrigger>
+      </TabsList>
 
       {value.type === "gradient" && (
         <div className="gradient-controls">
@@ -350,9 +352,10 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
                 }}
               />
             </label>
-            <button
-              type="button"
-              className="btn-stop-delete"
+            <Button
+              variant="outline"
+              size="xs"
+              className="h-7 hover:border-error hover:text-error"
               disabled={!canDeleteStop}
               title={
                 canDeleteStop
@@ -361,9 +364,9 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
               }
               onClick={deleteSelectedStop}
             >
-              <Trash2 size={12} />
+              <RiDeleteBinLine size={12} />
               <span>Delete stop</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -430,6 +433,6 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
           />
         </label>
       </div>
-    </div>
+    </Card>
   );
 };
