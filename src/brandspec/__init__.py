@@ -1,3 +1,13 @@
 """Deterministic brand identity specification compiler and visual audit CLI."""
 
-__version__ = "0.4.1"
+from .engines.kit.exporter import build_brand_bundle, export_brand_bundle
+from .engines.kit.schema import BrandManifest
+
+__version__ = "0.5.0"
+
+__all__ = [
+    "BrandManifest",
+    "__version__",
+    "build_brand_bundle",
+    "export_brand_bundle",
+]

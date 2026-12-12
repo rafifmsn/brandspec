@@ -231,6 +231,7 @@ def test_post_review_writes_json_and_unblocks_wait(tmp_path: Path) -> None:
     )
     assert rc2 == 0
     assert (build_dir / "review.round-1.json").is_file()
+    assert not (build_dir / "rounds/round-1/default/sheet.png").exists()
     review_v2 = json.loads((build_dir / "review.json").read_text(encoding="utf-8"))
     assert review_v2["round"] == 2
     assert review_v2["status"] == "approve"
@@ -319,3 +320,33 @@ def test_inverse_grid_math_roundtrip() -> None:
         c_a, c_b = canvas_to_grid(px, py, affine, grid, unit)
         assert math.isclose(c_a, pt[0], abs_tol=1e-3)
         assert math.isclose(c_b, pt[1], abs_tol=1e-3)
+
+
+def test_studio_discovers_typed_wordmark_candidate_without_logo_svg(tmp_path: Path) -> None:
+    from conftest import build_fixture_ttf
+
+    font_file = build_fixture_ttf(tmp_path / "geom.ttf")
+    wm_spec = tmp_path / "wordmark.spec.json"
+    wm_spec.write_text(
+        json.dumps({"name": "Avi", "text": "AVI", "font_path": str(font_file)}),
+        encoding="utf-8",
+    )
+    wm_dir = tmp_path / "gallery" / "01-wordmark"
+    assert main(["wordmark", "build", str(wm_spec), "--out-dir", str(wm_dir)]) == 0
+    assert not (wm_dir / "logo.svg").exists()
+
+    server, _ = create_studio_server(tmp_path / "gallery", port=0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        status, sess = _http_json(f"http://127.0.0.1:{port}/api/session")
+        assert status == 200
+        assert len(sess["candidates"]) == 1
+        cand = sess["candidates"][0]
+        assert cand["id"] == "01-wordmark"
+        assert cand["files"]["logo_svg"] == "/api/candidates/01-wordmark/wordmark.svg"
+        assert _http_status(f"http://127.0.0.1:{port}{cand['files']['logo_svg']}") == 200
+    finally:
+        server.shutdown()
+        server.server_close()

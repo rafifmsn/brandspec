@@ -23,6 +23,8 @@ class CompiledWordmark:
     path: pathops.Path
     svg_d: str
     svg_markup: str
+    canvas_width: int
+    canvas_height: int
     baseline_y_design: float
     cap_height_design: float
     x_height_design: float
@@ -155,7 +157,7 @@ def _apply_ink_traps(path: pathops.Path, trap: InkTrapSpec, unit: float) -> path
 
 def compile_wordmark(spec: WordmarkSpec, base_dir: Path | None = None) -> CompiledWordmark:
     """Compile a WordmarkSpec into pure vector glyph contours without <text>."""
-    font_path = Path(spec.font_path)
+    font_path = Path(spec.font_path).expanduser()
     if not font_path.is_absolute() and base_dir is not None:
         font_path = base_dir / font_path
     if not font_path.is_file():
@@ -257,23 +259,33 @@ def compile_wordmark(spec: WordmarkSpec, base_dir: Path | None = None) -> Compil
     d_min_x, d_min_y, d_max_x, d_max_y = d_bounds
     w = max(d_max_x - d_min_x, 1e-6)
     h = max(d_max_y - d_min_y, 1e-6)
-    canvas = spec.post.canvas_size
-    usable = max(10.0, canvas - 2.0 * spec.post.padding)
+    max_dim = spec.post.canvas_size
+    pad = min(spec.post.padding, max_dim * 0.4)
+    usable = max(10.0, max_dim - 2.0 * pad)
     norm_scale = usable / max(w, h)
-    tx = 0.5 * canvas - norm_scale * 0.5 * (d_min_x + d_max_x)
-    ty = 0.5 * canvas - norm_scale * 0.5 * (d_min_y + d_max_y)
+    canvas_w = max_dim if w >= h else max(64, int(round(w * norm_scale + 2.0 * pad)))
+    canvas_h = max_dim if h >= w else max(64, int(round(h * norm_scale + 2.0 * pad)))
+    tx = 0.5 * canvas_w - norm_scale * 0.5 * (d_min_x + d_max_x)
+    ty = 0.5 * canvas_h - norm_scale * 0.5 * (d_min_y + d_max_y)
     norm_path = design_path.transform(norm_scale, 0.0, 0.0, norm_scale, tx, ty)
     norm_path.convertConicsToQuads(0.05)
     norm_path = pathops.simplify(norm_path, fix_winding=True)
 
     svg_d = path_to_svg_d(norm_path, spec.post.precision)
-    svg_markup = render_svg_doc(svg_d, canvas, fill=spec.post.fill, title=spec.name)
+    svg_markup = render_svg_doc(
+        svg_d,
+        (canvas_w, canvas_h),
+        fill=spec.post.fill,
+        title=spec.name,
+    )
     return CompiledWordmark(
         spec=spec,
         design_path=design_path,
         path=norm_path,
         svg_d=svg_d,
         svg_markup=svg_markup,
+        canvas_width=canvas_w,
+        canvas_height=canvas_h,
         baseline_y_design=baseline_y_design,
         cap_height_design=raw_cap * scale,
         x_height_design=raw_xh * scale,

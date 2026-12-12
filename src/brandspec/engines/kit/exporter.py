@@ -1,43 +1,51 @@
-"""Deterministic multi-format brand kit exporter using resvg-py and Pillow."""
+"""Deterministic manifest-driven brand bundle exporter (folder and ZIP)."""
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 from pathlib import Path
-import re
 from xml.sax.saxutils import escape
+import zipfile
 
 from PIL import Image, ImageDraw
 import resvg_py
 
 from ...core.paths import render_svg_doc
+from ..lockup.compiler import compile_lockup
+from ..lockup.schema import LockupSpec
 from ..mark.compiler import compile_spec
 from ..mark.schema import MarkSpec
 from ..tokens.schema import TokensSpec
-from .schema import KitSpec
-
-PATH_D_RE = re.compile(r'<path[^>]*\sd="([^"]*)"')
-VIEWBOX_RE = re.compile(r'viewBox="0\s+0\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)"')
+from ..wordmark.compiler import compile_wordmark
+from ..wordmark.schema import WordmarkSpec
+from .schema import BrandManifest, KitSpec
 
 
 def _resolve_rel(base_dir: Path, raw_path: str) -> Path:
-    p = Path(raw_path)
+    p = Path(raw_path).expanduser()
     return p if p.is_absolute() else (base_dir / p)
 
 
-def _extract_svg_path_and_size(svg_text: str) -> tuple[str, int]:
-    d_match = PATH_D_RE.search(svg_text)
-    if not d_match:
-        raise ValueError("Source SVG does not contain a <path d=...> element.")
-    vb_match = VIEWBOX_RE.search(svg_text)
-    canvas_size = int(round(float(vb_match.group(1)))) if vb_match else 1000
-    return d_match.group(1), canvas_size
-
-
-def _rasterize_rgba(svg_text: str, size: int) -> Image.Image:
-    png_bytes = resvg_py.svg_to_bytes(svg_string=svg_text, width=size, height=size)
+def _rasterize_rgba(svg_text: str, width: int, height: int) -> Image.Image:
+    png_bytes = resvg_py.svg_to_bytes(svg_string=svg_text, width=width, height=height)
     return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
+
+
+def _png_bytes(img: Image.Image) -> bytes:
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _jpg_bytes(svg_text: str, width: int, height: int, bg_hex: str) -> bytes:
+    rgba = _rasterize_rgba(svg_text, width, height)
+    bg = Image.new("RGB", (width, height), bg_hex)
+    bg.paste(rgba, (0, 0), mask=rgba)
+    buf = io.BytesIO()
+    bg.save(buf, format="JPEG", quality=95, subsampling=0)
+    return buf.getvalue()
 
 
 def _compose_square_icon(
@@ -48,7 +56,7 @@ def _compose_square_icon(
 ) -> Image.Image:
     canvas = Image.new("RGBA", (size, size), bg_hex)
     inner_size = max(1, int(round(size * (1.0 - 2.0 * padding_ratio))))
-    mark_img = _rasterize_rgba(svg_text, inner_size)
+    mark_img = _rasterize_rgba(svg_text, inner_size, inner_size)
     offset = (size - inner_size) // 2
     canvas.paste(mark_img, (offset, offset), mask=mark_img)
     return canvas
@@ -72,11 +80,11 @@ def _render_tokens_css(tokens: TokensSpec) -> str:
 
 
 def _render_og_card(
-    kit: KitSpec,
+    manifest: BrandManifest,
     tokens: TokensSpec,
     mark_light_svg: str,
 ) -> Image.Image:
-    w, h = kit.og_size
+    w, h = manifest.og_size
     img = Image.new("RGB", (w, h), tokens.bg_canvas)
     draw = ImageDraw.Draw(img)
 
@@ -89,91 +97,314 @@ def _render_og_card(
     )
 
     mark_size = max(96, int(h * 0.36))
-    mark_rgba = _rasterize_rgba(mark_light_svg, mark_size)
+    mark_rgba = _rasterize_rgba(mark_light_svg, mark_size, mark_size)
     mark_x = margin + 64
     mark_y = (h - mark_size) // 2
     img.paste(mark_rgba, (mark_x, mark_y), mask=mark_rgba)
 
     text_x = mark_x + mark_size + 56
     title_y = h // 2 - 28
-    draw.text((text_x, title_y), kit.brand_name, fill=tokens.text_primary)
-    if kit.tagline:
-        draw.text((text_x, title_y + 28), kit.tagline, fill=tokens.text_secondary)
+    draw.text((text_x, title_y), manifest.name, fill=tokens.text_primary)
+    if manifest.tagline:
+        draw.text((text_x, title_y + 28), manifest.tagline, fill=tokens.text_secondary)
     return img
 
 
-def export_kit(spec: KitSpec, base_dir: Path, out_dir: Path) -> dict[str, Path]:
-    """Export SVG variants, favicon.ico, PWA icons, OG card, and tokens.css."""
-    if spec.mark_svg:
-        svg_path = _resolve_rel(base_dir, spec.mark_svg)
-        svg_d, canvas_size = _extract_svg_path_and_size(svg_path.read_text(encoding="utf-8"))
-    else:
-        assert spec.mark_spec is not None
-        mark_path = _resolve_rel(base_dir, spec.mark_spec)
-        mark_spec = MarkSpec.model_validate(json.loads(mark_path.read_text(encoding="utf-8")))
-        compiled = compile_spec(mark_spec)
-        svg_d = compiled.svg_d
-        canvas_size = compiled.spec.post.canvas_size
+def _scaled_height(cw: int, ch: int, target_w: int) -> int:
+    return max(1, int(round(target_w * (ch / max(1, cw)))))
+
+
+def _emit_vector_family(
+    files: dict[str, bytes],
+    category: str,
+    stem: str,
+    svg_d: str,
+    canvas_w: int,
+    canvas_h: int,
+    tokens: TokensSpec,
+    title: str,
+    png_widths: list[int],
+    jpg_widths: list[int],
+    color_svg: str | None = None,
+) -> tuple[str, str]:
+    """Emit dark/light/mono/(color) SVGs, transparent PNGs, and light/dark JPGs."""
+    dark_svg = render_svg_doc(svg_d, (canvas_w, canvas_h), fill=tokens.mark_light, title=title)
+    light_svg = render_svg_doc(svg_d, (canvas_w, canvas_h), fill=tokens.mark_dark, title=title)
+    mono_svg = render_svg_doc(svg_d, (canvas_w, canvas_h), fill="#000000", title=title)
+
+    files[f"svg/{category}/{stem}-dark.svg"] = dark_svg.encode("utf-8")
+    files[f"svg/{category}/{stem}-light.svg"] = light_svg.encode("utf-8")
+    files[f"svg/{category}/{stem}-mono.svg"] = mono_svg.encode("utf-8")
+    if color_svg is not None and color_svg not in {dark_svg, light_svg, mono_svg}:
+        files[f"svg/{category}/{stem}-color.svg"] = color_svg.encode("utf-8")
+
+    for w in png_widths:
+        h = _scaled_height(canvas_w, canvas_h, w)
+        files[f"png/{category}/{stem}-dark-{w}w.png"] = _png_bytes(_rasterize_rgba(dark_svg, w, h))
+        files[f"png/{category}/{stem}-light-{w}w.png"] = _png_bytes(_rasterize_rgba(light_svg, w, h))
+
+    for w in jpg_widths:
+        h = _scaled_height(canvas_w, canvas_h, w)
+        files[f"jpg/{category}/{stem}-on-light-{w}w.jpg"] = _jpg_bytes(dark_svg, w, h, "#ffffff")
+        files[f"jpg/{category}/{stem}-on-dark-{w}w.jpg"] = _jpg_bytes(
+            light_svg, w, h, tokens.bg_canvas
+        )
+
+    return dark_svg, light_svg
+
+
+def _bundle_font(
+    files: dict[str, bytes],
+    font_path: Path,
+    bundled_fonts: dict[str, dict[str, str]],
+) -> str:
+    """Copy a font file into source/fonts/ and return its relative path from source/specs/."""
+    resolved = font_path.resolve()
+    key = str(resolved)
+    if key in bundled_fonts:
+        return f"../fonts/{bundled_fonts[key]['filename']}"
+
+    raw = resolved.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    filename = resolved.name
+    existing_names = {meta["filename"] for meta in bundled_fonts.values()}
+    if filename in existing_names:
+        filename = f"{resolved.stem}-{sha256[:8]}{resolved.suffix}"
+
+    rel_zip = f"source/fonts/{filename}"
+    files[rel_zip] = raw
+    bundled_fonts[key] = {"filename": filename, "path": rel_zip, "sha256": sha256}
+    return f"../fonts/{filename}"
+
+
+def build_brand_bundle(
+    manifest: BrandManifest,
+    base_dir: Path,
+    include_fonts: bool = True,
+) -> dict[str, bytes]:
+    """Compile a BrandManifest directly from JSON specs into an in-memory file map."""
+    lockups_map = manifest.resolved_lockups()
+    if not (manifest.mark or manifest.wordmark or lockups_map):
+        raise ValueError(
+            "BrandManifest requires at least one of mark, wordmark, lockup, or lockups."
+        )
 
     tokens = (
         TokensSpec.model_validate(
-            json.loads(_resolve_rel(base_dir, spec.tokens_spec).read_text(encoding="utf-8"))
+            json.loads(_resolve_rel(base_dir, manifest.tokens).read_text(encoding="utf-8"))
         )
-        if spec.tokens_spec
+        if manifest.tokens
         else TokensSpec()
     )
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    safe_title = escape(spec.brand_name)
-
-    logo_dark_svg = render_svg_doc(svg_d, canvas_size, fill=tokens.mark_light, title=safe_title)
-    logo_light_svg = render_svg_doc(svg_d, canvas_size, fill=tokens.mark_dark, title=safe_title)
-    logo_mono_svg = render_svg_doc(svg_d, canvas_size, fill="#000000", title=safe_title)
-
-    dark_svg_path = out_dir / "logo-dark.svg"
-    light_svg_path = out_dir / "logo-light.svg"
-    mono_svg_path = out_dir / "logo-mono.svg"
-    dark_svg_path.write_text(logo_dark_svg, encoding="utf-8")
-    light_svg_path.write_text(logo_light_svg, encoding="utf-8")
-    mono_svg_path.write_text(logo_mono_svg, encoding="utf-8")
-
-    ico_base = _compose_square_icon(logo_dark_svg, 64, "#ffffff", 0.1)
-    ico_path = out_dir / "favicon.ico"
-    ico_base.save(ico_path, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
-
-    apple_path = out_dir / "apple-touch-icon.png"
-    _compose_square_icon(logo_light_svg, 180, tokens.bg_canvas, 0.14).save(apple_path, format="PNG")
-
-    icon_192_path = out_dir / "icon-192.png"
-    _compose_square_icon(logo_light_svg, 192, tokens.bg_canvas, 0.14).save(
-        icon_192_path, format="PNG"
-    )
-
-    icon_512_path = out_dir / "icon-512.png"
-    _compose_square_icon(logo_light_svg, 512, tokens.bg_canvas, 0.14).save(
-        icon_512_path, format="PNG"
-    )
-
-    maskable_path = out_dir / "icon-maskable-512.png"
-    _compose_square_icon(logo_light_svg, 512, tokens.bg_canvas, spec.pwa_padding).save(
-        maskable_path, format="PNG"
-    )
-
-    og_path = out_dir / "og-card.png"
-    _render_og_card(spec, tokens, logo_light_svg).save(og_path, format="PNG")
-
-    css_path = out_dir / "tokens.css"
-    css_path.write_text(_render_tokens_css(tokens), encoding="utf-8")
-
-    return {
-        "logo_dark": dark_svg_path,
-        "logo_light": light_svg_path,
-        "logo_mono": mono_svg_path,
-        "favicon": ico_path,
-        "apple_touch_icon": apple_path,
-        "icon_192": icon_192_path,
-        "icon_512": icon_512_path,
-        "icon_maskable_512": maskable_path,
-        "og_card": og_path,
-        "tokens_css": css_path,
+    files: dict[str, bytes] = {}
+    safe_title = escape(manifest.name)
+    source_manifest: dict[str, object] = {
+        "schemaVersion": 1,
+        "name": manifest.name,
+        "tagline": manifest.tagline,
+        "png_widths": list(manifest.png_widths),
+        "jpg_widths": list(manifest.jpg_widths),
+        "og_size": list(manifest.og_size),
+        "pwa_padding": manifest.pwa_padding,
     }
+    bundled_fonts: dict[str, dict[str, str]] = {}
+
+    if manifest.tokens:
+        files["source/specs/tokens.spec.json"] = (
+            json.dumps(tokens.model_dump(mode="json", exclude_none=True), indent=2) + "\n"
+        ).encode("utf-8")
+        source_manifest["tokens"] = "./specs/tokens.spec.json"
+
+    mark_dark_svg: str | None = None
+    mark_light_svg: str | None = None
+    if manifest.mark:
+        mark_path = _resolve_rel(base_dir, manifest.mark)
+        mark_spec = MarkSpec.model_validate(json.loads(mark_path.read_text(encoding="utf-8")))
+        compiled_mark = compile_spec(mark_spec)
+        size = compiled_mark.spec.post.canvas_size
+        mark_dark_svg, mark_light_svg = _emit_vector_family(
+            files=files,
+            category="mark",
+            stem="mark",
+            svg_d=compiled_mark.svg_d,
+            canvas_w=size,
+            canvas_h=size,
+            tokens=tokens,
+            title=safe_title,
+            png_widths=manifest.png_widths,
+            jpg_widths=manifest.jpg_widths,
+            color_svg=compiled_mark.svg_markup,
+        )
+        files["source/specs/mark.spec.json"] = (
+            json.dumps(mark_spec.model_dump(mode="json", exclude_none=True), indent=2) + "\n"
+        ).encode("utf-8")
+        source_manifest["mark"] = "./specs/mark.spec.json"
+
+    if manifest.wordmark:
+        wm_path = _resolve_rel(base_dir, manifest.wordmark)
+        wm_spec = WordmarkSpec.model_validate(json.loads(wm_path.read_text(encoding="utf-8")))
+        compiled_wm = compile_wordmark(wm_spec, base_dir=wm_path.parent)
+        _emit_vector_family(
+            files=files,
+            category="wordmark",
+            stem="wordmark",
+            svg_d=compiled_wm.svg_d,
+            canvas_w=compiled_wm.canvas_width,
+            canvas_h=compiled_wm.canvas_height,
+            tokens=tokens,
+            title=safe_title,
+            png_widths=manifest.png_widths,
+            jpg_widths=manifest.jpg_widths,
+            color_svg=compiled_wm.svg_markup,
+        )
+        wm_dump = wm_spec.model_dump(mode="json", exclude_none=True)
+        if include_fonts:
+            resolved_font = _resolve_rel(wm_path.parent, wm_spec.font_path)
+            wm_dump["font_path"] = _bundle_font(files, resolved_font, bundled_fonts)
+        files["source/specs/wordmark.spec.json"] = (
+            json.dumps(wm_dump, indent=2) + "\n"
+        ).encode("utf-8")
+        source_manifest["wordmark"] = "./specs/wordmark.spec.json"
+
+    if lockups_map:
+        source_lockups: dict[str, str] = {}
+        for variant, raw_lockup_path in sorted(lockups_map.items()):
+            lockup_path = _resolve_rel(base_dir, raw_lockup_path)
+            lockup_spec = LockupSpec.model_validate(
+                json.loads(lockup_path.read_text(encoding="utf-8"))
+            )
+            compiled_lockup = compile_lockup(lockup_spec, base_dir=lockup_path.parent)
+            stem = f"lockup-{variant}" if variant != "primary" else "lockup"
+            _emit_vector_family(
+                files=files,
+                category="lockup",
+                stem=stem,
+                svg_d=compiled_lockup.svg_d,
+                canvas_w=compiled_lockup.canvas_width,
+                canvas_h=compiled_lockup.canvas_height,
+                tokens=tokens,
+                title=safe_title,
+                png_widths=manifest.png_widths,
+                jpg_widths=manifest.jpg_widths,
+                color_svg=compiled_lockup.svg_markup,
+            )
+
+            l_dump = lockup_spec.model_dump(mode="json", exclude_none=True)
+            if "source/specs/mark.spec.json" not in files:
+                l_mark_path = _resolve_rel(lockup_path.parent, lockup_spec.mark_spec)
+                l_mark_spec = MarkSpec.model_validate(
+                    json.loads(l_mark_path.read_text(encoding="utf-8"))
+                )
+                files["source/specs/mark.spec.json"] = (
+                    json.dumps(l_mark_spec.model_dump(mode="json", exclude_none=True), indent=2)
+                    + "\n"
+                ).encode("utf-8")
+            l_dump["mark_spec"] = "./mark.spec.json"
+
+            if "source/specs/wordmark.spec.json" not in files:
+                l_wm_path = _resolve_rel(lockup_path.parent, lockup_spec.wordmark_spec)
+                l_wm_spec = WordmarkSpec.model_validate(
+                    json.loads(l_wm_path.read_text(encoding="utf-8"))
+                )
+                l_wm_dump = l_wm_spec.model_dump(mode="json", exclude_none=True)
+                if include_fonts:
+                    resolved_font = _resolve_rel(l_wm_path.parent, l_wm_spec.font_path)
+                    l_wm_dump["font_path"] = _bundle_font(files, resolved_font, bundled_fonts)
+                files["source/specs/wordmark.spec.json"] = (
+                    json.dumps(l_wm_dump, indent=2) + "\n"
+                ).encode("utf-8")
+            l_dump["wordmark_spec"] = "./wordmark.spec.json"
+
+            spec_rel = f"source/specs/{stem}.spec.json"
+            files[spec_rel] = (json.dumps(l_dump, indent=2) + "\n").encode("utf-8")
+            source_lockups[variant] = f"./specs/{stem}.spec.json"
+        source_manifest["lockups"] = source_lockups
+
+    if mark_dark_svg is not None and mark_light_svg is not None:
+        files["web/favicon.svg"] = mark_dark_svg.encode("utf-8")
+
+        ico_buf = io.BytesIO()
+        _compose_square_icon(mark_dark_svg, 64, "#ffffff", 0.1).save(
+            ico_buf, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)]
+        )
+        files["web/favicon.ico"] = ico_buf.getvalue()
+
+        files["web/apple-touch-icon.png"] = _png_bytes(
+            _compose_square_icon(mark_light_svg, 180, tokens.bg_canvas, 0.14)
+        )
+        files["web/icon-192.png"] = _png_bytes(
+            _compose_square_icon(mark_light_svg, 192, tokens.bg_canvas, 0.14)
+        )
+        files["web/icon-512.png"] = _png_bytes(
+            _compose_square_icon(mark_light_svg, 512, tokens.bg_canvas, 0.14)
+        )
+        files["web/icon-maskable-512.png"] = _png_bytes(
+            _compose_square_icon(mark_light_svg, 512, tokens.bg_canvas, manifest.pwa_padding)
+        )
+        files["web/og-card.png"] = _png_bytes(_render_og_card(manifest, tokens, mark_light_svg))
+
+    files["web/tokens.css"] = _render_tokens_css(tokens).encode("utf-8")
+    files["source/brand.json"] = (json.dumps(source_manifest, indent=2) + "\n").encode("utf-8")
+    if bundled_fonts:
+        files["source/fonts/manifest.json"] = (
+            json.dumps(list(bundled_fonts.values()), indent=2) + "\n"
+        ).encode("utf-8")
+
+    return files
+
+
+def _pack_zip_bytes(files: dict[str, bytes]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for rel_path in sorted(files):
+            info = zipfile.ZipInfo(rel_path, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, files[rel_path])
+    return buf.getvalue()
+
+
+def export_brand_bundle(
+    manifest: BrandManifest,
+    base_dir: Path,
+    out_dir: Path | None = None,
+    zip_path: Path | None = None,
+    include_fonts: bool = True,
+) -> dict[str, Path] | bytes:
+    """Export a BrandManifest to a folder, a deterministic ZIP file, or in-memory ZIP bytes."""
+    files = build_brand_bundle(manifest, base_dir=base_dir, include_fonts=include_fonts)
+    if out_dir is None and zip_path is None:
+        return _pack_zip_bytes(files)
+
+    written: dict[str, Path] = {}
+    if out_dir is not None:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for rel_path, data in sorted(files.items()):
+            dest = out_dir / rel_path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+            written[rel_path] = dest
+
+    if zip_path is not None:
+        zip_path.parent.mkdir(parents=True, exist_ok=True)
+        zip_path.write_bytes(_pack_zip_bytes(files))
+        written["zip"] = zip_path
+
+    return written
+
+
+def export_kit(
+    spec: KitSpec,
+    base_dir: Path,
+    out_dir: Path | None = None,
+    zip_path: Path | None = None,
+    include_fonts: bool = True,
+) -> dict[str, Path] | bytes:
+    """Export a KitSpec using the unified manifest bundle exporter."""
+    return export_brand_bundle(
+        spec.to_manifest(),
+        base_dir=base_dir,
+        out_dir=out_dir,
+        zip_path=zip_path,
+        include_fonts=include_fonts,
+    )

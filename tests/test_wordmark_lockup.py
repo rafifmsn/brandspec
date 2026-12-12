@@ -95,11 +95,19 @@ def test_wordmark_outlines_glyphs_without_text_elements(tmp_path: Path) -> None:
     out_dir = tmp_path / "wm-out"
     assert main(["wordmark", "build", str(wm_spec_path), "--out-dir", str(out_dir)]) == 0
     svg_text = (out_dir / "wordmark.svg").read_text(encoding="utf-8")
+    assert not (out_dir / "logo.svg").exists()
     assert "<text" not in svg_text
     assert "<path " in svg_text
 
+    meta = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
+    assert meta["kind"] == "wordmark"
+    assert meta["primary_svg"] == "wordmark.svg"
+    assert meta["canvas_width"] > meta["canvas_height"]
+
     spec = WordmarkSpec.model_validate(json.loads(wm_spec_path.read_text(encoding="utf-8")))
-    assert compile_wordmark(spec).svg_markup == svg_text
+    compiled = compile_wordmark(spec)
+    assert compiled.svg_markup == svg_text
+    assert compiled.canvas_width > compiled.canvas_height
 
     bad_spec = WordmarkSpec.model_validate(
         {"name": "Missing", "text": "Z", "font_path": str(font_file)}
@@ -170,8 +178,15 @@ def test_lockup_respects_clearspace_and_layout_bounds(tmp_path: Path) -> None:
     lockup_out = tmp_path / "lockup-out"
     assert main(["lockup", "build", str(horiz_path), "--out-dir", str(lockup_out)]) == 0
     assert (lockup_out / "lockup.svg").is_file()
+    assert not (lockup_out / "logo.svg").exists()
     assert (lockup_out / "lockup-clearspace.svg").is_file()
     assert (lockup_out / "sheet.png").is_file()
+    assert horiz.canvas_width > horiz.canvas_height
+    lockup_meta = json.loads((lockup_out / "meta.json").read_text(encoding="utf-8"))
+    assert lockup_meta["kind"] == "lockup"
+    assert lockup_meta["primary_svg"] == "lockup.svg"
+    assert lockup_meta["canvas_width"] == horiz.canvas_width
+    assert lockup_meta["canvas_height"] == horiz.canvas_height
 
 
 def test_lockup_optical_alignment_nudges_and_multi_fill(tmp_path: Path) -> None:

@@ -135,9 +135,10 @@ export function framePctToGrid(
   yPct: number,
   meta: CandidateMeta | null
 ): { x_grid: number; y_grid: number } {
-  const canvasSize = meta?.canvas_size ?? 1000;
-  const cx = (xPct / 100) * canvasSize;
-  const cy = (yPct / 100) * canvasSize;
+  const canvasW = meta?.canvas_width ?? meta?.canvas_size ?? 1000;
+  const canvasH = meta?.canvas_height ?? meta?.canvas_size ?? 1000;
+  const cx = (xPct / 100) * canvasW;
+  const cy = (yPct / 100) * canvasH;
   const affine = meta?.affine;
   const unit = meta?.unit;
 
