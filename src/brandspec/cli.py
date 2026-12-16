@@ -20,6 +20,7 @@ from .engines.kit.schema import BrandManifest, KitSpec
 from .engines.lockup.compiler import compile_lockup
 from .engines.lockup.schema import LockupSpec
 from .engines.mark.artifacts import write_mark_artifacts
+from .engines.mark.batch import run_batch
 from .engines.mark.compiler import compile_spec
 from .engines.mark.schema import MarkSpec
 from .engines.mark.sweep import SweepSpec, merge_axes, run_sweep
@@ -30,7 +31,7 @@ from .engines.tokens.extract import extract_tokens_from_image
 from .engines.tokens.schema import TokensSpec
 from .engines.wordmark.compiler import compile_wordmark
 from .engines.wordmark.schema import WordmarkSpec
-from .inspect import analyze_compiled, render_inspection_sheet
+from .inspect import SYMMETRY_MODES, analyze_compiled, audit_svg, render_inspection_sheet
 from .studio.server import create_studio_server
 
 
@@ -64,22 +65,36 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
-def _load_spec(spec_path: Path) -> MarkSpec:
+def _load_spec_from_arg(spec_arg: str) -> tuple[MarkSpec, Path | None]:
+    if spec_arg == "-":
+        raw = json.loads(sys.stdin.read())
+        return MarkSpec.model_validate(raw), None
+    spec_path = Path(spec_arg)
     raw = json.loads(spec_path.read_text(encoding="utf-8"))
-    return MarkSpec.model_validate(raw)
+    return MarkSpec.model_validate(raw), spec_path
 
 
 def cmd_build(args: argparse.Namespace) -> int:
-    spec_path = Path(args.spec)
     try:
-        spec = _load_spec(spec_path)
+        spec, spec_path = _load_spec_from_arg(args.spec)
     except (OSError, json.JSONDecodeError, ValidationError) as exc:
         print(f"Spec error: {exc}", file=sys.stderr)
         return 1
 
-    compiled = compile_spec(spec)
+    try:
+        compiled = compile_spec(spec)
+    except ValueError as exc:
+        print(f"Compile error: {exc}", file=sys.stderr)
+        return 1
+
     metrics = analyze_compiled(compiled)
-    out_dir = Path(args.out_dir) if args.out_dir else spec_path.parent / "out" / spec_path.stem
+    if args.out_dir:
+        out_dir = Path(args.out_dir)
+    elif spec_path is not None:
+        out_dir = spec_path.parent / "out" / spec_path.stem
+    else:
+        slug = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in spec.name.lower()).strip("-") or "mark"
+        out_dir = Path.cwd() / "out" / slug
     snapshot_prior_round_before_build(out_dir)
     paths = write_mark_artifacts(spec, compiled, metrics, out_dir)
 
@@ -99,17 +114,104 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    spec_path = Path(args.spec)
     try:
-        spec = _load_spec(spec_path)
+        spec, _ = _load_spec_from_arg(args.spec)
     except (OSError, json.JSONDecodeError, ValidationError) as exc:
         print(f"Spec error: {exc}", file=sys.stderr)
         return 1
 
-    compiled = compile_spec(spec)
+    try:
+        compiled = compile_spec(spec)
+    except ValueError as exc:
+        print(f"Compile error: {exc}", file=sys.stderr)
+        return 1
+
     metrics = analyze_compiled(compiled)
     print(json.dumps(metrics.to_dict(), indent=2))
     return 0 if metrics.passed else 2
+
+
+def _collect_batch_entries(spec_args: list[str]) -> list[tuple[str, dict]]:
+    entries: list[tuple[str, dict]] = []
+    for raw_arg in spec_args:
+        if raw_arg == "-":
+            payload = json.loads(sys.stdin.read())
+            if isinstance(payload, list):
+                for idx, item in enumerate(payload, start=1):
+                    slug = item.get("name", f"cand-{idx:02d}") if isinstance(item, dict) else f"cand-{idx:02d}"
+                    entries.append((str(slug), item))
+            elif isinstance(payload, dict):
+                entries.append((str(payload.get("name", "cand-01")), payload))
+            else:
+                raise ValueError("Stdin JSON must be a mark spec object or a list of mark specs.")
+            continue
+
+        path = Path(raw_arg)
+        if path.is_dir():
+            for child in sorted(path.glob("*.json")):
+                payload = json.loads(child.read_text(encoding="utf-8"))
+                if isinstance(payload, dict) and "layers" in payload:
+                    entries.append((child.stem, payload))
+            continue
+
+        if not path.is_file():
+            raise FileNotFoundError(f"Spec path not found: {path}")
+
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(payload, list):
+            for idx, item in enumerate(payload, start=1):
+                slug = item.get("name", f"{path.stem}-{idx:02d}") if isinstance(item, dict) else f"{path.stem}-{idx:02d}"
+                entries.append((str(slug), item))
+        elif isinstance(payload, dict):
+            entries.append((path.stem, payload))
+        else:
+            raise ValueError(f"Expected JSON object or array in {path}")
+    return entries
+
+
+def cmd_batch(args: argparse.Namespace) -> int:
+    try:
+        entries = _collect_batch_entries(args.specs)
+        out_dir = Path(args.out_dir) if args.out_dir else Path.cwd() / "out" / "batch"
+        result = run_batch(entries, out_dir=out_dir)
+    except (OSError, json.JSONDecodeError, ValidationError, ValueError) as exc:
+        print(f"Batch error: {exc}", file=sys.stderr)
+        return 1
+
+    print(
+        json.dumps(
+            {
+                "out_dir": str(result.out_dir),
+                "contact_sheet": str(result.contact_sheet_file),
+                "summary": str(result.summary_file),
+                "count": len(result.items),
+                "passed_count": sum(1 for item in result.items if item.get("passed")),
+                "items": result.items,
+            },
+            indent=2,
+        )
+    )
+    if args.strict and not all(item.get("passed") for item in result.items):
+        return 2
+    return 0
+
+
+def cmd_audit(args: argparse.Namespace) -> int:
+    try:
+        if args.svg == "-":
+            svg_text = sys.stdin.read()
+        else:
+            svg_path = Path(args.svg)
+            if not svg_path.is_file():
+                raise FileNotFoundError(f"SVG file not found: {svg_path}")
+            svg_text = svg_path.read_text(encoding="utf-8")
+        report = audit_svg(svg_text, symmetry=args.symmetry, profile=args.profile)
+    except (OSError, ValueError) as exc:
+        print(f"Audit error: {exc}", file=sys.stderr)
+        return 1
+
+    print(json.dumps(report.to_dict(), indent=2))
+    return 0 if (report.passed or not args.strict) else 2
 
 
 def _load_bundled_skill() -> str:
@@ -632,15 +734,48 @@ def main(argv: list[str] | None = None) -> int:
     p_init.add_argument("--out", default="spec.json", help="Destination JSON path")
     p_init.set_defaults(func=cmd_init)
 
-    p_build = sub.add_parser("build", help="Compile spec.json into SVG, inspection sheet, and metrics")
-    p_build.add_argument("spec", help="Path to spec.json")
+    p_build = sub.add_parser("build", help="Compile spec.json (or '-' stdin) into SVG, inspection sheet, and metrics")
+    p_build.add_argument("spec", help="Path to spec.json or '-' for stdin")
     p_build.add_argument("--out-dir", help="Output directory")
     p_build.add_argument("--strict", action="store_true", help="Exit non-zero if quality metrics warn")
     p_build.set_defaults(func=cmd_build)
 
+    p_batch = sub.add_parser(
+        "batch",
+        help="Compile multiple mark specs (files, dir, JSON array, or '-') into one combined contact sheet",
+    )
+    p_batch.add_argument(
+        "specs",
+        nargs="+",
+        help="One or more spec JSON files, a JSON array file, a directory of specs, or '-' for stdin",
+    )
+    p_batch.add_argument("--out-dir", help="Output gallery directory (default ./out/batch)")
+    p_batch.add_argument("--strict", action="store_true", help="Exit non-zero if any candidate fails metrics")
+    p_batch.set_defaults(func=cmd_batch)
+
     p_check = sub.add_parser("check", help="Validate schema and quality metrics without writing files")
-    p_check.add_argument("spec", help="Path to spec.json")
+    p_check.add_argument("spec", help="Path to spec.json or '-' for stdin")
     p_check.set_defaults(func=cmd_check)
+
+    p_audit = sub.add_parser(
+        "audit",
+        help="Audit any external or compiled SVG for XML, transparency leaks, symmetry, and 24px legibility",
+    )
+    p_audit.add_argument("svg", help="Path to .svg file or '-' for stdin")
+    p_audit.add_argument(
+        "--symmetry",
+        choices=SYMMETRY_MODES,
+        default=None,
+        help="Optional target symmetry group to verify via IoU",
+    )
+    p_audit.add_argument(
+        "--profile",
+        choices=("mark", "wordmark", "lockup"),
+        default="mark",
+        help="Threshold profile for aspect and density checks (default mark)",
+    )
+    p_audit.add_argument("--strict", action="store_true", help="Exit non-zero if audit warnings exist")
+    p_audit.set_defaults(func=cmd_audit)
 
     p_schema = sub.add_parser("schema", help="Print JSON Schema for a brandspec spec type")
     p_schema.add_argument(

@@ -92,8 +92,75 @@ def _font_kern_pairs(font: TTFont) -> dict[tuple[str, str], int]:
     return pairs
 
 
+def _gpos_pair_subtables(font: TTFont) -> list[object]:
+    if "GPOS" not in font:
+        return []
+    gpos = font["GPOS"].table
+    if gpos is None or gpos.LookupList is None:
+        return []
+    lookups = gpos.LookupList.Lookup or []
+    kern_indices: set[int] = set()
+    if gpos.FeatureList is not None and gpos.FeatureList.FeatureRecord:
+        for rec in gpos.FeatureList.FeatureRecord:
+            if rec.FeatureTag == "kern" and rec.Feature is not None:
+                kern_indices.update(rec.Feature.LookupListIndex or [])
+    indices = sorted(kern_indices) if kern_indices else list(range(len(lookups)))
+    subtables: list[object] = []
+    for idx in indices:
+        if idx < 0 or idx >= len(lookups):
+            continue
+        lookup = lookups[idx]
+        for st in lookup.SubTable or []:
+            if lookup.LookupType == 2:
+                subtables.append(st)
+            elif lookup.LookupType == 9 and getattr(st, "ExtensionLookupType", None) == 2:
+                ext = getattr(st, "ExtSubTable", None)
+                if ext is not None:
+                    subtables.append(ext)
+    return subtables
+
+
+def _gpos_kern_value(subtables: list[object], first: str, second: str) -> int:
+    total = 0
+    for st in subtables:
+        cov = getattr(st, "Coverage", None)
+        cov_glyphs = getattr(cov, "glyphs", None) if cov is not None else None
+        if not cov_glyphs or first not in cov_glyphs:
+            continue
+        fmt = getattr(st, "Format", None)
+        if fmt == 1:
+            pair_sets = getattr(st, "PairSet", None) or []
+            try:
+                g_idx = cov_glyphs.index(first)
+            except ValueError:
+                continue
+            if g_idx >= len(pair_sets):
+                continue
+            for pvr in getattr(pair_sets[g_idx], "PairValueRecord", None) or []:
+                if getattr(pvr, "SecondGlyph", None) == second:
+                    val1 = getattr(pvr, "Value1", None)
+                    x_adv = getattr(val1, "XAdvance", None) if val1 is not None else None
+                    if x_adv:
+                        total += int(x_adv)
+                    break
+        elif fmt == 2:
+            cdef1 = getattr(st, "ClassDef1", None)
+            cdef2 = getattr(st, "ClassDef2", None)
+            c1 = (getattr(cdef1, "classDefs", None) or {}).get(first, 0)
+            c2 = (getattr(cdef2, "classDefs", None) or {}).get(second, 0)
+            c1_recs = getattr(st, "Class1Record", None) or []
+            if 0 <= c1 < len(c1_recs):
+                c2_recs = getattr(c1_recs[c1], "Class2Record", None) or []
+                if 0 <= c2 < len(c2_recs):
+                    val1 = getattr(c2_recs[c2], "Value1", None)
+                    x_adv = getattr(val1, "XAdvance", None) if val1 is not None else None
+                    if x_adv:
+                        total += int(x_adv)
+    return total
+
+
 def _apply_ink_traps(path: pathops.Path, trap: InkTrapSpec, unit: float) -> pathops.Path:
-    """Carve small triangular notches at sharp acute vertices of polygonal contours."""
+    """Carve small triangular notches into concave acute interior crotches of straight segments."""
     depth = trap.depth_u * unit
     width = trap.width_u * unit
     thresh_rad = math.radians(trap.angle_threshold_deg)
@@ -101,21 +168,40 @@ def _apply_ink_traps(path: pathops.Path, trap: InkTrapSpec, unit: float) -> path
     cutters = pathops.OpBuilder()
     has_cut = False
     for contour in path.contours:
-        pts: list[tuple[float, float]] = []
+        edges: list[tuple[bool, tuple[float, float], tuple[float, float]]] = []
+        start_pt: tuple[float, float] | None = None
+        curr_pt: tuple[float, float] | None = None
         for verb, seg_pts in contour.segments:
-            if verb == "moveTo" or verb == "lineTo":
-                pt = seg_pts[0]
-                if not pts or math.hypot(pt[0] - pts[-1][0], pt[1] - pts[-1][1]) > 1e-4:
-                    pts.append((float(pt[0]), float(pt[1])))
-        if len(pts) >= 2 and math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) <= 1e-4:
-            pts.pop()
-        n = len(pts)
-        if n < 3:
+            if verb == "moveTo" and seg_pts:
+                pt = (float(seg_pts[0][0]), float(seg_pts[0][1]))
+                start_pt = pt
+                curr_pt = pt
+            elif verb == "lineTo" and seg_pts and curr_pt is not None:
+                pt = (float(seg_pts[0][0]), float(seg_pts[0][1]))
+                if math.hypot(pt[0] - curr_pt[0], pt[1] - curr_pt[1]) > 1e-4:
+                    edges.append((True, curr_pt, pt))
+                    curr_pt = pt
+            elif verb in {"qCurveTo", "curveTo"} and seg_pts and curr_pt is not None:
+                end_raw = seg_pts[-1]
+                if end_raw is not None:
+                    pt = (float(end_raw[0]), float(end_raw[1]))
+                    edges.append((False, curr_pt, pt))
+                    curr_pt = pt
+            elif verb == "closePath" and start_pt is not None and curr_pt is not None:
+                if math.hypot(start_pt[0] - curr_pt[0], start_pt[1] - curr_pt[1]) > 1e-4:
+                    edges.append((True, curr_pt, start_pt))
+                curr_pt = start_pt
+
+        n = len(edges)
+        if n < 2:
             continue
         for i in range(n):
-            p_prev = pts[(i - 1) % n]
-            p_curr = pts[i]
-            p_next = pts[(i + 1) % n]
+            is_line_in, p_prev, p_curr = edges[i]
+            is_line_out, p_next_start, p_next = edges[(i + 1) % n]
+            if not (is_line_in and is_line_out):
+                continue
+            if math.hypot(p_curr[0] - p_next_start[0], p_curr[1] - p_next_start[1]) > 1e-3:
+                continue
             v1x, v1y = p_prev[0] - p_curr[0], p_prev[1] - p_curr[1]
             v2x, v2y = p_next[0] - p_curr[0], p_next[1] - p_curr[1]
             d1, d2 = math.hypot(v1x, v1y), math.hypot(v2x, v2y)
@@ -133,9 +219,17 @@ def _apply_ink_traps(path: pathops.Path, trap: InkTrapSpec, unit: float) -> path
                 continue
             bx /= bn
             by /= bn
-            px, py = -by, bx
-            tip = (p_curr[0] + bx * depth, p_curr[1] + by * depth)
-            base_c = (p_curr[0] - bx * (0.25 * depth), p_curr[1] - by * (0.25 * depth))
+
+            eps = max(1e-2, min(depth * 0.25, 0.5))
+            pos_inside = path.contains((p_curr[0] + bx * eps, p_curr[1] + by * eps))
+            neg_inside = path.contains((p_curr[0] - bx * eps, p_curr[1] - by * eps))
+            if pos_inside or not neg_inside:
+                continue
+
+            ix, iy = -bx, -by
+            px, py = -iy, ix
+            tip = (p_curr[0] + ix * depth, p_curr[1] + iy * depth)
+            base_c = (p_curr[0] - ix * (0.25 * depth), p_curr[1] - iy * (0.25 * depth))
             half_w = 0.5 * width
             b1 = (base_c[0] + px * half_w, base_c[1] + py * half_w)
             b2 = (base_c[0] - px * half_w, base_c[1] - py * half_w)
@@ -177,6 +271,7 @@ def compile_wordmark(spec: WordmarkSpec, base_dir: Path | None = None) -> Compil
         upem = float(font["head"].unitsPerEm)
         hmtx = font["hmtx"]
         kern_table = _font_kern_pairs(font)
+        gpos_subtables = _gpos_pair_subtables(font)
         os2 = font["OS/2"] if "OS/2" in font else None
         hhea = font["hhea"] if "hhea" in font else None
         ascent_units = float(getattr(hhea, "ascent", upem * 0.8))
@@ -201,7 +296,9 @@ def compile_wordmark(spec: WordmarkSpec, base_dir: Path | None = None) -> Compil
                 raise ValueError(f"Glyph {gname!r} for {ch!r} missing in font {font_path}")
 
             if prev_glyph is not None:
-                kern_val = kern_table.get((prev_glyph, gname), 0)
+                kern_val = _gpos_kern_value(gpos_subtables, prev_glyph, gname)
+                if kern_val == 0:
+                    kern_val = kern_table.get((prev_glyph, gname), 0)
                 cursor_x += kern_val * scale
             if prev_char is not None:
                 pair_override = spec.kerning_pairs.get(prev_char + ch, 0.0)

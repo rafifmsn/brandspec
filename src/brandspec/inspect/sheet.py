@@ -24,6 +24,8 @@ class QualityMetrics:
     optical_drift_pct: float
     warnings: list[str]
     passed: bool
+    island_count_24px: int = 0
+    profile: str = "mark"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -92,8 +94,19 @@ def _count_islands(mask: np.ndarray) -> tuple[int, int]:
     return total, tiny
 
 
-def analyze_compiled(compiled: CompiledMark) -> QualityMetrics:
+def _infer_metrics_profile(compiled: object) -> str:
+    if hasattr(compiled, "clearspace_svg_markup"):
+        return "lockup"
+    if hasattr(compiled, "baseline_y_design"):
+        return "wordmark"
+    if not hasattr(compiled, "spec"):
+        return "icon"
+    return "mark"
+
+
+def analyze_compiled(compiled: CompiledMark, profile: str | None = None) -> QualityMetrics:
     """Compute geometric & visual quality metrics from a black silhouette pass."""
+    eff_profile = profile or _infer_metrics_profile(compiled)
     cw, ch = _compiled_canvas_dims(compiled)
     if hasattr(compiled, "svg_d") and hasattr(compiled, "spec"):
         silhouette_svg = render_svg_doc(
@@ -121,6 +134,8 @@ def analyze_compiled(compiled: CompiledMark) -> QualityMetrics:
             optical_drift_pct=100.0,
             warnings=["Empty raster output"],
             passed=False,
+            island_count_24px=0,
+            profile=eff_profile,
         )
 
     bw = int(xs.max() - xs.min() + 1)
@@ -137,21 +152,33 @@ def analyze_compiled(compiled: CompiledMark) -> QualityMetrics:
     rw24, rh24 = _fit_dims(cw, ch, 24)
     img_24 = _rasterize(silhouette_svg, rw24, rh24, background="#ffffff").convert("L")
     arr_24 = np.asarray(img_24)
-    ink_24 = float(np.mean(arr_24 < 160))
+    ink_24_mask = arr_24 < 160
+    ink_24 = float(np.mean(ink_24_mask))
+    islands_24, _ = _count_islands(ink_24_mask)
 
     warnings: list[str] = []
-    if bbox_ink < 0.16:
-        warnings.append(f"Too sparse inside bounding box (ink={bbox_ink:.2f} < 0.16)")
-    if bbox_ink > 0.72:
-        warnings.append(f"Too heavy inside bounding box (ink={bbox_ink:.2f} > 0.72)")
-    if tiny > 0:
-        warnings.append(f"Detected {tiny} tiny sliver/speck island(s)")
-    if ink_24 < 0.06:
-        warnings.append(f"Lines nearly vanish at 24px (ink_24={ink_24:.2f})")
-    if ink_24 > 0.74:
-        warnings.append(f"Negative space collapses at 24px (ink_24={ink_24:.2f})")
-    if aspect > 2.6:
-        warnings.append(f"Extreme aspect ratio ({aspect:.2f}) weakens compact mark legibility")
+    if eff_profile in {"wordmark", "lockup"}:
+        if bbox_ink < 0.08:
+            warnings.append(f"Too sparse inside bounding box (ink={bbox_ink:.2f} < 0.08)")
+        if bbox_ink > 0.78:
+            warnings.append(f"Too heavy inside bounding box (ink={bbox_ink:.2f} > 0.78)")
+        if tiny > 0:
+            warnings.append(f"Detected {tiny} tiny sliver/speck island(s)")
+        if aspect > 12.0:
+            warnings.append(f"Extreme aspect ratio ({aspect:.2f}) weakens lockup readability")
+    else:
+        if bbox_ink < 0.16:
+            warnings.append(f"Too sparse inside bounding box (ink={bbox_ink:.2f} < 0.16)")
+        if bbox_ink > 0.72:
+            warnings.append(f"Too heavy inside bounding box (ink={bbox_ink:.2f} > 0.72)")
+        if tiny > 0:
+            warnings.append(f"Detected {tiny} tiny sliver/speck island(s)")
+        if ink_24 < 0.06:
+            warnings.append(f"Lines nearly vanish at 24px (ink_24={ink_24:.2f})")
+        if ink_24 > 0.74:
+            warnings.append(f"Negative space collapses at 24px (ink_24={ink_24:.2f})")
+        if aspect > 2.6:
+            warnings.append(f"Extreme aspect ratio ({aspect:.2f}) weakens compact mark legibility")
 
     return QualityMetrics(
         ink_ratio=round(bbox_ink, 3),
@@ -163,6 +190,8 @@ def analyze_compiled(compiled: CompiledMark) -> QualityMetrics:
         optical_drift_pct=round(drift, 2),
         warnings=warnings,
         passed=len(warnings) == 0,
+        island_count_24px=islands_24,
+        profile=eff_profile,
     )
 
 
