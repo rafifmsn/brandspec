@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+<defs>
+<clipPath id="cb">
+<path clip-rule="evenodd" d="M0 0H1000V1000H0Z M628 500a60 60 0 1 0 120 0a60 60 0 1 0 -120 0Z M252 500a60 60 0 1 0 120 0a60 60 0 1 0 -120 0Z" transform="translate(-120 0)"/>
+</clipPath>
+<clipPath id="ca">
+<path clip-rule="evenodd" d="M0 0H1000V1000H0Z M440 312a60 60 0 1 0 120 0a60 60 0 1 0 -120 0Z M440 688a60 60 0 1 0 120 0a60 60 0 1 0 -120 0Z"/>
+</clipPath>
+</defs>
+<g clip-path="url(#ca)">
+<path fill="#000000" fill-rule="evenodd" transform="rotate(45 500 500)" d="M100 500a400 170 0 1 0 800 0a400 170 0 1 0 -800 0Z M156 500a344 114 0 1 1 688 0a344 114 0 1 1 -688 0Z"/>
+</g>
+<g clip-path="url(#cb)">
+<path fill="#000000" fill-rule="evenodd" transform="rotate(-45 500 500)" d="M100 500a400 170 0 1 0 800 0a400 170 0 1 0 -800 0Z M156 500a344 114 0 1 1 688 0a344 114 0 1 1 -688 0Z"/>
+</g>
+<circle cx="500" cy="500" r="72" fill="#000000"/>
+</svg>

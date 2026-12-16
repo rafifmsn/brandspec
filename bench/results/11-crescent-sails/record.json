@@ -1,0 +1,101 @@
+{
+  "id": "11-crescent-sails",
+  "category": "curved_geometric",
+  "symmetry": null,
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: two clean overlapping crescent sails leaning forward in motion with a crisp transparent negative-space halo gap separating the front sail from the rear sail, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 6.762,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 2.75,
+      "prompt_tokens": 320,
+      "completion_tokens": 247,
+      "cost_usd": 0.00311,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 3.286,
+      "prompt_tokens": 5230,
+      "completion_tokens": 540,
+      "cost_usd": 0.01586,
+      "retries": 0
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 8126,
+      "path_count": 8,
+      "primitive_count": 8,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.493,
+      "ink_ratio_24px": 0.12,
+      "bbox_aspect": 1.07,
+      "island_count": 1,
+      "island_count_24px": 3,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 4.08,
+      "symmetry_mode": null,
+      "symmetry_iou": null,
+      "warnings": [],
+      "passed": true
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 477,
+      "path_count": 3,
+      "primitive_count": 3,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.464,
+      "ink_ratio_24px": 0.276,
+      "bbox_aspect": 1.15,
+      "island_count": 3,
+      "island_count_24px": 2,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 10.02,
+      "symmetry_mode": null,
+      "symmetry_iou": null,
+      "warnings": [],
+      "passed": true
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 834,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.275,
+      "ink_ratio_24px": 0.156,
+      "bbox_aspect": 1.08,
+      "island_count": 3,
+      "island_count_24px": 3,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 7.91,
+      "symmetry_mode": null,
+      "symmetry_iou": null,
+      "warnings": [],
+      "passed": true
+    }
+  }
+}

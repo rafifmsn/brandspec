@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "name": "Triad Weave",
+  "concept": "Three straight ribbons form an equilateral triangle with extended ends. Each ribbon passes over one neighbour and under the other, and mitered halo gaps carve crisp channels at the crossings.",
+  "category": "geometric",
+  "unit": 40.0,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "band_a",
+      "op": "unite",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -4.3,
+              1.5
+            ],
+            [
+              4.3,
+              1.5
+            ],
+            [
+              4.3,
+              2.5
+            ],
+            [
+              -4.3,
+              2.5
+            ]
+          ],
+          "closed": true,
+          "width": 0.0,
+          "corner_radius": 0.0,
+          "cap": "butt",
+          "join": "miter",
+          "miter_limit": 4.0
+        }
+      ]
+    },
+    {
+      "id": "band_b",
+      "op": "unite",
+      "halo": 0.4,
+      "halo_join": "miter",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "halo_targets": [
+        "band_a"
+      ],
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              0.851,
+              -4.474
+            ],
+            [
+              -3.449,
+              2.974
+            ],
+            [
+              -4.315,
+              2.474
+            ],
+            [
+              -0.015,
+              -4.974
+            ]
+          ],
+          "closed": true,
+          "width": 0.0,
+          "corner_radius": 0.0,
+          "cap": "butt",
+          "join": "miter",
+          "miter_limit": 4.0
+        }
+      ]
+    },
+    {
+      "id": "band_c",
+      "op": "unite",
+      "halo": 0.4,
+      "halo_join": "miter",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "halo_targets": [
+        "band_b"
+      ],
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              3.449,
+              2.974
+            ],
+            [
+              -0.851,
+              -4.474
+            ],
+            [
+              0.015,
+              -4.974
+            ],
+            [
+              4.315,
+              2.474
+            ]
+          ],
+          "closed": true,
+          "width": 0.0,
+          "corner_radius": 0.0,
+          "cap": "butt",
+          "join": "miter",
+          "miter_limit": 4.0
+        }
+      ]
+    },
+    {
+      "id": "a_over_c",
+      "op": "unite",
+      "halo": 0.4,
+      "halo_join": "miter",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "halo_targets": [
+        "band_c"
+      ],
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              2.0,
+              1.5
+            ],
+            [
+              4.3,
+              1.5
+            ],
+            [
+              4.3,
+              2.5
+            ],
+            [
+              2.0,
+              2.5
+            ]
+          ],
+          "closed": true,
+          "width": 0.0,
+          "corner_radius": 0.0,
+          "cap": "butt",
+          "join": "miter",
+          "miter_limit": 4.0
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 120.0,
+    "optical_center": true,
+    "invert": false,
+    "precision": 2,
+    "fill": "#000000",
+    "corner_radius": 0.0
+  }
+}

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import io
 import json
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 import numpy as np
 import pathops
@@ -16,7 +17,7 @@ from ...core.paths import (
     FillSpec,
     add_rounded_polygon,
     path_to_svg_d,
-    render_fill_defs_and_attr,
+    render_fill_def_element,
     render_svg_doc,
 )
 from ..mark.compiler import compile_mark_design_path
@@ -79,14 +80,15 @@ def _render_multi_fill_lockup_svg(
     title: str,
     badge_d: str | None = None,
 ) -> str:
-    m_defs, m_attr = render_fill_defs_and_attr(m_fill, grad_id="lockup-mark-fill")
-    w_defs, w_attr = render_fill_defs_and_attr(w_fill, grad_id="lockup-wordmark-fill")
-    defs = f"{m_defs}{w_defs}"
+    m_def, m_attr = render_fill_def_element(m_fill, grad_id="lockup-mark-fill")
+    w_def, w_attr = render_fill_def_element(w_fill, grad_id="lockup-wordmark-fill")
+    inner_defs = f"{m_def}{w_def}"
+    defs = f"<defs>{inner_defs}</defs>" if inner_defs else ""
     badge_el = f'<path d="{badge_d}" fill="{w_attr}" fill-rule="nonzero"/>' if badge_d else ""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" '
         f'viewBox="0 0 {canvas_w} {canvas_h}" width="{canvas_w}" height="{canvas_h}">'
-        f"<title>{title}</title>{defs}"
+        f"<title>{escape(title)}</title>{defs}"
         f'<g><path d="{m_d}" fill="{m_attr}" fill-rule="nonzero"/>'
         f'<path d="{w_d}" fill="{w_attr}" fill-rule="nonzero"/>{badge_el}</g>'
         f"</svg>"
@@ -223,6 +225,7 @@ def compile_lockup(spec: LockupSpec, base_dir: Path) -> CompiledLockup:
 
     norm_path = combined.transform(*affine)
     norm_path.convertConicsToQuads(0.05)
+    norm_path = pathops.simplify(norm_path, fix_winding=True)
 
     m_svg = m_placed.transform(*affine).bounds
     w_svg = w_placed.transform(*affine).bounds

@@ -1,0 +1,106 @@
+{
+  "id": "01-iso-ribbon-knot",
+  "category": "isometric",
+  "symmetry": "rotate_3",
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a 3-fold rotationally symmetric interlocking isometric ribbon triangle with uniform stroke thickness and crisp transparent negative-space halo gaps where bands cross, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 9.582,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 2.608,
+      "prompt_tokens": 331,
+      "completion_tokens": 222,
+      "cost_usd": 0.002882,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 66.841,
+      "prompt_tokens": 10656,
+      "completion_tokens": 7812,
+      "cost_usd": 0.099432,
+      "retries": 1
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 10246,
+      "path_count": 7,
+      "primitive_count": 7,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.433,
+      "ink_ratio_24px": 0.17,
+      "bbox_aspect": 1.16,
+      "island_count": 6,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 1.88,
+      "symmetry_mode": "rotate_3",
+      "symmetry_iou": 0.9281,
+      "warnings": [],
+      "passed": true
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 418,
+      "path_count": 3,
+      "primitive_count": 3,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.15,
+      "ink_ratio_24px": 0.094,
+      "bbox_aspect": 1.15,
+      "island_count": 3,
+      "island_count_24px": 3,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 6.79,
+      "symmetry_mode": "rotate_3",
+      "symmetry_iou": 0.906,
+      "warnings": [
+        "Too sparse inside bounding box (ink=0.15 < 0.16)",
+        "Symmetry (rotate_3) IoU=0.9060 is below 0.92 threshold"
+      ],
+      "passed": false
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 509,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.293,
+      "ink_ratio_24px": 0.16,
+      "bbox_aspect": 1.08,
+      "island_count": 6,
+      "island_count_24px": 3,
+      "tiny_island_count": 3,
+      "optical_drift_pct": 3.15,
+      "symmetry_mode": "rotate_3",
+      "symmetry_iou": 0.9515,
+      "warnings": [
+        "Detected 3 tiny sliver/speck island(s)"
+      ],
+      "passed": false
+    }
+  }
+}

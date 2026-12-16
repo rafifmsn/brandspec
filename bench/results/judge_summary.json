@@ -1,0 +1,750 @@
+{
+  "judge_model": "google/gemini-4-carbon",
+  "judge_spend_usd": 0.819084,
+  "results": [
+    {
+      "id": "01-iso-ribbon-knot",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 4,
+            "score_b": 3,
+            "reason": "Candidate A attempts the interlocking ribbon motif despite crooked geometry and tight gaps, whereas Candidate B omits interlocking bands altogether."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 5,
+            "score_b": 4,
+            "reason": "Candidate A maintains geometric precision and 24px readability despite lacking interlocking ribbons, whereas Candidate B features chaotic, non-symmetric geometry and muddied gaps."
+          },
+          "consensus_winner": "TIE",
+          "avg_score_1": 4.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B provides superior minimalism and small-scale readability despite stray pixel artifacts, whereas Candidate A lacks symmetry and isometric precision."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A offers superior 24px readability and true rotational symmetry despite stray artifacts, whereas Candidate B is overly complex and geometrically inconsistent."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 5.5
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B demonstrates crossing bands with halo gaps despite stray pixel artifacts, whereas Candidate A lacks interlocking ribbon geometry."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A depicts overlapping bands with halo gaps despite minor stray artifacts, whereas Candidate B fails the interlocking ribbon prompt entirely."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 5.5
+        }
+      ]
+    },
+    {
+      "id": "02-arch-portal",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B delivers bilateral symmetry and superior small-scale legibility, though its generic arch lacks a sharp inner threshold."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A is bilaterally symmetric and clean for small icons, while Candidate B fails the symmetry prompt and loses legibility at 24px."
+          },
+          "consensus_winner": "raw_svg",
+          "avg_score_1": 4.0,
+          "avg_score_2": 6.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B delivers bilateral symmetry and superior small-scale legibility, though its rounded inner arch lacks a sharp threshold."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 4,
+            "reason": "Candidate A adheres to bilateral symmetry and offers superior 24px legibility, whereas Candidate B violates symmetry and includes fine gaps that vanish at small sizes."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 6.5
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 5,
+            "score_b": 6,
+            "reason": "Candidate B provides a heavier top arch that conveys a more monolithic architectural presence while maintaining clear small-scale readability."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 5,
+            "score_b": 6,
+            "reason": "Candidate B demonstrates cleaner uniform stroke consistency and superior vertical centering compared to Candidate A's top-heavy arch."
+          },
+          "consensus_winner": "TIE",
+          "avg_score_1": 5.5,
+          "avg_score_2": 5.5
+        }
+      ]
+    },
+    {
+      "id": "03-polar-aperture-4",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 3,
+            "reason": "Candidate A depicts four distinct overlapping curved blades with a central opening, whereas Candidate B merges into an undifferentiated ring."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 3,
+            "score_b": 7,
+            "reason": "Candidate B clearly depicts four distinct overlapping curved blades forming a symmetric aperture, whereas Candidate A merges into a solid ring lacking visible blade separation."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 6.5,
+          "avg_score_2": 3.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 4,
+            "reason": "Candidate A demonstrates cleaner geometric construction and optical balance, though its thin negative-space gaps may slightly fill in at 24px."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B demonstrates superior geometric precision and clear overlapping blades, whereas Candidate A suffers from irregular curves and inconsistent spacing."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 7.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 3,
+            "score_b": 6,
+            "reason": "Candidate B clearly depicts four curved blades forming a central aperture, whereas Candidate A merges into an indistinguishable solid ring."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 3,
+            "reason": "Candidate A clearly defines four curved blades around a central opening, while Candidate B merges into an indistinguishable solid ring."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 3.0,
+          "avg_score_2": 6.0
+        }
+      ]
+    },
+    {
+      "id": "04-vesica-orbit",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 4,
+            "reason": "Candidate A demonstrates true interlocking geometry with clean gaps across all four crossings, whereas Candidate B fails to interlock at two intersections and uses messy cutout caps."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B executes genuine over-under interlocking with halo gaps at all crossings, while Candidate A only places gaps on two intersections and merges the others."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 7.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 4,
+            "reason": "Candidate A demonstrates clean interlocking geometry and optical balance, whereas Candidate B simply overlays one ring onto fragmented pieces rather than interlocking them."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B accurately renders interlocking elliptical rings with proper over-under weaving, whereas Candidate A puts one ring cleanly in front without true interlocking."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 7.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A achieves clearer interlocking orbital geometry and superior small-scale clarity, even though only two of its four intersections feature halo gaps."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B delivers cleaner interlocking elliptical rings and balanced negative space, though its crossing logic is asymmetric rather than strictly interlocking."
+          },
+          "consensus_winner": "raw_svg",
+          "avg_score_1": 6.5,
+          "avg_score_2": 4.0
+        }
+      ]
+    },
+    {
+      "id": "05-squircle-beacon",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A offers superior optical balance and 24px readability despite a closed bottom edge, whereas Candidate B exhibits a boolean path overlap artifact."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A follows the negative-space vertical beam brief despite a minor boolean overlap glitch, whereas Candidate B uses positive-space inner elements that deviate from the prompt."
+          },
+          "consensus_winner": "TIE",
+          "avg_score_1": 5.0,
+          "avg_score_2": 5.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B accurately follows the negative-space vertical beam rising from the bottom edge to a centered core, whereas Candidate A uses a positive-space column inside an unbroken frame."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 4,
+            "reason": "Candidate A accurately fulfills the prompt with a clean negative-space beam rising from the bottom edge, whereas Candidate B depicts a closed frame containing a positive-space figure."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 7.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B executes clean boolean geometry with balanced proportions for 24px scaling, whereas Candidate A suffers from an unintentional boolean overlap artifact where the beam meets the circle."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 4,
+            "reason": "Candidate A features clean, readable geometry suitable for small icons, whereas Candidate B suffers from an overlapping boolean defect at the core junction."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 7.0
+        }
+      ]
+    },
+    {
+      "id": "06-chevron-bridge",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 5,
+            "reason": "Candidate A features uniform parallel angles and a compact shield proportion, while B uses inconsistent chevron angles."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 5,
+            "reason": "Candidate A uses a wider gap that retains legibility at 24px, though neither mark truly interlocks."
+          },
+          "consensus_winner": "TIE",
+          "avg_score_1": 5.5,
+          "avg_score_2": 5.5
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 5,
+            "reason": "Candidate A fulfills the brief with crisp mitered geometry and a compact shield profile, whereas Candidate B uses rounded corners and loose spacing."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 5,
+            "score_b": 6,
+            "reason": "Candidate B achieves crisp mitered corners and a compact shield silhouette, though its narrow central gap slightly hinders small-scale legibility."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 6.5,
+          "avg_score_2": 5.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A features crisp mitered corners and a compact shield silhouette, though neither design truly interlocks."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B delivers crisp mitered geometry and a bolder compact shield silhouette, though neither truly interlocks."
+          },
+          "consensus_winner": "raw_svg",
+          "avg_score_1": 6.0,
+          "avg_score_2": 4.0
+        }
+      ]
+    },
+    {
+      "id": "07-hex-chamber",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 3,
+            "reason": "Candidate A fulfills the circular void and turbine structure, though its complex interlocking segments diminish 24px legibility, whereas Candidate B lacks both distinct segments and a circular center."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B accurately features a central circular void and distinct turbine symmetry, though its intricate gaps reduce 24px clarity."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 6.0,
+          "avg_score_2": 3.5
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 5,
+            "score_b": 4,
+            "reason": "Candidate A forms a clearer hexagonal outline with distinct segments, though its intricate gaps reduce 24px legibility compared to Candidate B's bolder merged mass."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B demonstrates crisp geometric symmetry, whereas A lacks precision and B's overly complex interlacing diminishes small-scale legibility."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 5.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 3,
+            "score_b": 5,
+            "reason": "Candidate B includes the requested circular void and turbine form despite uneven symmetry, whereas Candidate A lacks the circular void entirely."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 5,
+            "score_b": 3,
+            "reason": "Candidate A fulfills the turbine shape and circular void requirements with decent boldness, though both marks lack discrete segment separation."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 3.0,
+          "avg_score_2": 5.0
+        }
+      ]
+    },
+    {
+      "id": "08-tapered-crest",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 4,
+            "reason": "Candidate A depicts a sweeping wave with cleanly tapered points, whereas Candidate B resembles a leaf or bean with a blunt left end."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B accurately renders a sweeping wave crest with sharply tapered ribbons and clear negative space, whereas Candidate A resembles a blunt bean shape with touching tips."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 7.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 7,
+            "score_b": 3,
+            "reason": "Candidate A features smooth, sharp-pointed ribbons with clean negative space, whereas Candidate B displays clunky, irregular curves."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 3,
+            "score_b": 7,
+            "reason": "Candidate B delivers smooth geometric curves with sharp tapers and balanced negative space, while Candidate A suffers from clumsy edges and blunt terminals."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 7.0,
+          "avg_score_2": 3.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 5,
+            "score_b": 4,
+            "reason": "Candidate A demonstrates cleaner curves and open negative space, though it lacks sharp tapers and collides at the right tip, while Candidate B shows clunky geometry and reads less like a cohesive wave."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 4,
+            "score_b": 3,
+            "reason": "Candidate A better resembles a wave crest with separated ribbons, though both suffer from awkward curve geometry and clumsy blunt terminals."
+          },
+          "consensus_winner": "TIE",
+          "avg_score_1": 4.0,
+          "avg_score_2": 4.0
+        }
+      ]
+    },
+    {
+      "id": "09-iso-cube-cut",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 7,
+            "reason": "Candidate B displays three distinct segments and an inner cutaway with better balance, while Candidate A merges shapes into two pieces."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A depicts three distinct faces with an inner notch and strong small-scale legibility, whereas Candidate B only displays two solid shapes."
+          },
+          "consensus_winner": "raw_svg",
+          "avg_score_1": 4.0,
+          "avg_score_2": 6.5
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B accurately includes the three distinct faces and inner corner notch, though its corner rounding is slightly inconsistent."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A fulfills the brief with three distinct faces and an inner notch, though the notch lacks geometric symmetry, whereas Candidate B only displays two shapes."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 6.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A demonstrates superior geometric precision and balance, whereas Candidate B exhibits awkward corner rounding and asymmetrical notch placement."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B demonstrates superior geometric precision and optical balance, though its negative space exceeds a simple notch, whereas Candidate A suffers from asymmetrical corner rounding and awkward notch integration."
+          },
+          "consensus_winner": "raw_svg",
+          "avg_score_1": 6.0,
+          "avg_score_2": 4.0
+        }
+      ]
+    },
+    {
+      "id": "10-quad-clover-xor",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A better captures the modular quarter-disc Bauhaus construction, whereas Candidate B simplifies into a plain circle with a diamond cutout."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B visibly utilizes modular quarter-disc forms whereas Candidate A collapses into a generic circle, though neither fully captures the overlapping prompt geometry cleanly."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 5.5,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B demonstrates superior geometric precision and bold 24px readability despite separated rather than overlapping quarter-discs, whereas Candidate A reverses the central negative-space requirement."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A offers superior 24px legibility and cleaner quarter-disc geometry, though neither candidate incorporates overlapping elements."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 5.5
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B visibly features four distinct modular quarter-discs, whereas A merges into a solid circle, though B separates rather than overlaps them."
+          },
+          "reverse": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A conveys distinct modular quarter-discs better than Candidate B's solid circle, though neither truly achieves overlapping geometry."
+          },
+          "consensus_winner": "brandspec",
+          "avg_score_1": 4.0,
+          "avg_score_2": 5.5
+        }
+      ]
+    },
+    {
+      "id": "11-crescent-sails",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 5,
+            "score_b": 4,
+            "reason": "Candidate A better adheres to the prompt's geometric crescent requirement despite a pinched gap that hurts small-scale legibility, whereas Candidate B adds an unrequested hull and awkward organic curves."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B adheres more closely to the geometric crescent motif without extraneous hull elements, despite a touching pinch point in the negative-space gap."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 5.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A forms two cohesive crescents, though its narrow central gap will merge at 24px, while Candidate B breaks into disjointed fragments."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 3,
+            "score_b": 5,
+            "reason": "Candidate B presents two legible crescent forms, though its pinched center gap weakens 24px scaling, whereas Candidate A fragments the rear sail entirely."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 5.5,
+          "avg_score_2": 3.5
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 5,
+            "score_b": 3,
+            "reason": "Candidate A clearly reads as bold sails suitable for small sizes despite an unrequested hull, whereas Candidate B is fragmented and illegible."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B more clearly resembles sails and maintains legible forms at small sizes, whereas Candidate A's fragmented rear crescent lacks visual unity."
+          },
+          "consensus_winner": "raw_svg",
+          "avg_score_1": 5.5,
+          "avg_score_2": 3.5
+        }
+      ]
+    },
+    {
+      "id": "12-split-monolith",
+      "matches": [
+        {
+          "arm_1": "recraft",
+          "arm_2": "raw_svg",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A adheres to the prompt with two stepped blocks forming a diamond void despite minor narrow gaps, whereas Candidate B uses four blocks and a solid center diamond."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 5,
+            "reason": "Candidate B accurately features two stepped blocks around a diamond void despite rough execution, whereas Candidate A uses four blocks and a solid diamond."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 5.5,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "recraft",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 6,
+            "score_b": 4,
+            "reason": "Candidate A forms a cohesive mark with a clear central diamond void, though its narrow central gap challenges 24px readability, while Candidate B's blocks are too distant to resolve the central diamond."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B successfully creates a distinct centered diamond void with stepped outer blocks, whereas Candidate A fails to connect the negative space optically and uses awkward small notches that vanish at 24px."
+          },
+          "consensus_winner": "recraft",
+          "avg_score_1": 6.0,
+          "avg_score_2": 4.0
+        },
+        {
+          "arm_1": "raw_svg",
+          "arm_2": "brandspec",
+          "forward": {
+            "winner": "A",
+            "score_a": 5,
+            "score_b": 4,
+            "reason": "Candidate A demonstrates stronger geometric precision and favicon balance despite rendering four blocks with a solid diamond, whereas Candidate B relies on awkward notches that fail to form a cohesive diamond void."
+          },
+          "reverse": {
+            "winner": "B",
+            "score_a": 4,
+            "score_b": 6,
+            "reason": "Candidate B demonstrates superior geometric precision and balance despite using four blocks and a solid diamond, whereas Candidate A suffers from awkward tiny notches that degrade at 24px."
+          },
+          "consensus_winner": "raw_svg",
+          "avg_score_1": 5.5,
+          "avg_score_2": 4.0
+        }
+      ]
+    }
+  ]
+}

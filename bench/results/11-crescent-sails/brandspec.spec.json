@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "name": "Twin Sails",
+  "concept": "Two bold crescent sails leaning forward, the front sail carving a crisp mitered halo gap out of the rear sail",
+  "category": "geometric",
+  "unit": 40.0,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "rear_sail",
+      "op": "unite",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -0.6,
+            0.2
+          ],
+          "radius": 3.2
+        }
+      ]
+    },
+    {
+      "id": "rear_cut",
+      "op": "subtract",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -2.0,
+            0.2
+          ],
+          "radius": 3.0
+        }
+      ]
+    },
+    {
+      "id": "front_sail",
+      "op": "unite",
+      "halo": 0.4,
+      "halo_join": "miter",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "halo_targets": [
+        "rear_sail"
+      ],
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            1.4,
+            0.6
+          ],
+          "radius": 2.8
+        }
+      ]
+    },
+    {
+      "id": "front_cut",
+      "op": "subtract",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "halo_targets": [
+        "front_sail"
+      ],
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            -0.1,
+            0.6
+          ],
+          "radius": 2.7
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 120.0,
+    "optical_center": true,
+    "invert": false,
+    "precision": 2,
+    "fill": "#000000",
+    "corner_radius": 0.0
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "name": "Quad Aperture",
+  "concept": "Four curved overlapping blades in 4-fold rotation leaving a centered square-ish negative-space aperture, bold for 24px",
+  "category": "geometric",
+  "unit": 40.0,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "blades",
+      "op": "unite",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "curve_path",
+          "points": [
+            [
+              -0.9,
+              -0.9
+            ],
+            [
+              0.6,
+              -2.3
+            ],
+            [
+              2.3,
+              -1.9
+            ],
+            [
+              3.4,
+              -0.6
+            ]
+          ],
+          "mode": "smooth",
+          "closed": false,
+          "tension": 0.5,
+          "width": 1.6,
+          "end_width": 1.0,
+          "cap": "round",
+          "join": "round",
+          "miter_limit": 4.0
+        }
+      ],
+      "symmetry": {
+        "type": "rotate",
+        "count": 4,
+        "step_deg": 90.0,
+        "scale_step": 1.0,
+        "offset": 0.0,
+        "center": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "aperture",
+      "op": "subtract",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0.0,
+            0.0
+          ],
+          "radius": 0.9
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 120.0,
+    "optical_center": true,
+    "invert": false,
+    "precision": 2,
+    "fill": "#000000",
+    "corner_radius": 0.0
+  }
+}
