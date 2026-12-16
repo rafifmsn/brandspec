@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "name": "Stepped Diamond Aperture",
+  "concept": "Two opposing stepped blocks mirrored about the vertical axis, facing a centered diamond void carved with a clean halo clearance",
+  "category": "geometric",
+  "unit": 40.0,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "blocks",
+      "op": "unite",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -4.0,
+              -3.5
+            ],
+            [
+              -2.5,
+              -3.5
+            ],
+            [
+              -2.5,
+              -2.25
+            ],
+            [
+              -1.25,
+              -2.25
+            ],
+            [
+              -1.25,
+              -0.75
+            ],
+            [
+              -0.5,
+              0.0
+            ],
+            [
+              -1.25,
+              0.75
+            ],
+            [
+              -1.25,
+              2.25
+            ],
+            [
+              -2.5,
+              2.25
+            ],
+            [
+              -2.5,
+              3.5
+            ],
+            [
+              -4.0,
+              3.5
+            ]
+          ],
+          "closed": true,
+          "width": 0.0,
+          "corner_radius": 0.12,
+          "cap": "butt",
+          "join": "miter",
+          "miter_limit": 4.0
+        }
+      ],
+      "symmetry": {
+        "type": "mirror_x",
+        "count": 4,
+        "scale_step": 1.0,
+        "offset": 0.0,
+        "center": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "diamond-void",
+      "op": "subtract",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "polygon",
+          "center": [
+            0.0,
+            0.0
+          ],
+          "sides": 4,
+          "radius": 1.6,
+          "angle_deg": 0.0,
+          "corner_radius": 0.1
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 120.0,
+    "optical_center": true,
+    "invert": false,
+    "precision": 2,
+    "fill": "#000000",
+    "corner_radius": 0.0
+  }
+}

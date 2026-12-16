@@ -1,0 +1,103 @@
+{
+  "id": "12-split-monolith",
+  "category": "modular",
+  "symmetry": "mirror_y",
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a horizontally mirror-symmetric bold geometric mark consisting of two opposing stepped blocks facing a centered diamond void, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 6.433,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 1.939,
+      "prompt_tokens": 315,
+      "completion_tokens": 189,
+      "cost_usd": 0.00252,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 3.512,
+      "prompt_tokens": 5225,
+      "completion_tokens": 564,
+      "cost_usd": 0.01609,
+      "retries": 0
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 6997,
+      "path_count": 2,
+      "primitive_count": 2,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.557,
+      "ink_ratio_24px": 0.083,
+      "bbox_aspect": 1.46,
+      "island_count": 2,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 2.43,
+      "symmetry_mode": "mirror_y",
+      "symmetry_iou": 0.4557,
+      "warnings": [
+        "Symmetry (mirror_y) IoU=0.4557 is below 0.92 threshold"
+      ],
+      "passed": false
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 355,
+      "path_count": 2,
+      "primitive_count": 2,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.579,
+      "ink_ratio_24px": 0.333,
+      "bbox_aspect": 1.0,
+      "island_count": 5,
+      "island_count_24px": 5,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.29,
+      "symmetry_mode": "mirror_y",
+      "symmetry_iou": 0.9618,
+      "warnings": [],
+      "passed": true
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 1503,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.571,
+      "ink_ratio_24px": 0.274,
+      "bbox_aspect": 1.14,
+      "island_count": 2,
+      "island_count_24px": 2,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.36,
+      "symmetry_mode": "mirror_y",
+      "symmetry_iou": 0.9929,
+      "warnings": [],
+      "passed": true
+    }
+  }
+}

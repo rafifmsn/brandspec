@@ -1,0 +1,101 @@
+{
+  "id": "06-chevron-bridge",
+  "category": "bilateral",
+  "symmetry": "mirror_x",
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: two stacked interlocking downward chevrons with crisp uniform mitered gaps between them forming a compact shield silhouette, bilaterally symmetric, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 6.844,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 2.194,
+      "prompt_tokens": 322,
+      "completion_tokens": 219,
+      "cost_usd": 0.002834,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 3.321,
+      "prompt_tokens": 5232,
+      "completion_tokens": 519,
+      "cost_usd": 0.015654,
+      "retries": 0
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 8112,
+      "path_count": 4,
+      "primitive_count": 4,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.663,
+      "ink_ratio_24px": 0.253,
+      "bbox_aspect": 1.2,
+      "island_count": 2,
+      "island_count_24px": 2,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.23,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.9603,
+      "warnings": [],
+      "passed": true
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 396,
+      "path_count": 3,
+      "primitive_count": 3,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.596,
+      "ink_ratio_24px": 0.339,
+      "bbox_aspect": 1.05,
+      "island_count": 2,
+      "island_count_24px": 2,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.5,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.9702,
+      "warnings": [],
+      "passed": true
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 926,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.503,
+      "ink_ratio_24px": 0.241,
+      "bbox_aspect": 1.32,
+      "island_count": 2,
+      "island_count_24px": 2,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.18,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.9681,
+      "warnings": [],
+      "passed": true
+    }
+  }
+}

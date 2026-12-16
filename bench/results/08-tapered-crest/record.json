@@ -1,0 +1,105 @@
+{
+  "id": "08-tapered-crest",
+  "category": "curved_geometric",
+  "symmetry": null,
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: an asymmetric sweeping wave crest built from two bold tapered curved ribbons that swell cleanly and taper to sharp points with a generous negative-space channel between them, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 6.683,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 2.53,
+      "prompt_tokens": 327,
+      "completion_tokens": 200,
+      "cost_usd": 0.002654,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 4.118,
+      "prompt_tokens": 5237,
+      "completion_tokens": 596,
+      "cost_usd": 0.016434,
+      "retries": 0
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 8620,
+      "path_count": 10,
+      "primitive_count": 10,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.34,
+      "ink_ratio_24px": 0.123,
+      "bbox_aspect": 2.49,
+      "island_count": 6,
+      "island_count_24px": 2,
+      "tiny_island_count": 4,
+      "optical_drift_pct": 2.5,
+      "symmetry_mode": null,
+      "symmetry_iou": null,
+      "warnings": [
+        "Detected 4 tiny sliver/speck island(s)"
+      ],
+      "passed": false
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 385,
+      "path_count": 2,
+      "primitive_count": 2,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.449,
+      "ink_ratio_24px": 0.205,
+      "bbox_aspect": 1.36,
+      "island_count": 2,
+      "island_count_24px": 2,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 3.27,
+      "symmetry_mode": null,
+      "symmetry_iou": null,
+      "warnings": [],
+      "passed": true
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 8145,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.394,
+      "ink_ratio_24px": 0.179,
+      "bbox_aspect": 1.29,
+      "island_count": 3,
+      "island_count_24px": 5,
+      "tiny_island_count": 1,
+      "optical_drift_pct": 2.94,
+      "symmetry_mode": null,
+      "symmetry_iou": null,
+      "warnings": [
+        "Detected 1 tiny sliver/speck island(s)"
+      ],
+      "passed": false
+    }
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "01-iso-ribbon-knot",
+    "category": "isometric",
+    "symmetry": "rotate_3",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a 3-fold rotationally symmetric interlocking isometric ribbon triangle with uniform stroke thickness and crisp transparent negative-space halo gaps where bands cross, bold enough for a 24px favicon."
+  },
+  {
+    "id": "02-arch-portal",
+    "category": "bilateral",
+    "symmetry": "mirror_x",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a bilaterally symmetric architectural archway monolith with a sharp inner threshold cutout and balanced vertical proportions, bold enough for a 24px favicon."
+  },
+  {
+    "id": "03-polar-aperture-4",
+    "category": "polar",
+    "symmetry": "rotate_4",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a 4-fold rotationally symmetric geometric aperture formed by four curved overlapping blades leaving a centered negative-space opening, bold enough for a 24px favicon."
+  },
+  {
+    "id": "04-vesica-orbit",
+    "category": "curved_geometric",
+    "symmetry": "rotate_2",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a 2-fold rotationally symmetric orbital mark made of two tilted elliptical rings interlocking around a centered solid core with clean transparent halo gaps at crossings, bold enough for a 24px favicon."
+  },
+  {
+    "id": "05-squircle-beacon",
+    "category": "bilateral",
+    "symmetry": "mirror_x",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a bold squircle frame with a clean negative-space vertical beam rising from the bottom edge to a centered circular core, bilaterally symmetric, bold enough for a 24px favicon."
+  },
+  {
+    "id": "06-chevron-bridge",
+    "category": "bilateral",
+    "symmetry": "mirror_x",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: two stacked interlocking downward chevrons with crisp uniform mitered gaps between them forming a compact shield silhouette, bilaterally symmetric, bold enough for a 24px favicon."
+  },
+  {
+    "id": "07-hex-chamber",
+    "category": "polar",
+    "symmetry": "rotate_6",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a 6-fold rotationally symmetric hexagonal turbine mark built from six identical angular segments surrounding a clean circular void, bold enough for a 24px favicon."
+  },
+  {
+    "id": "08-tapered-crest",
+    "category": "curved_geometric",
+    "symmetry": null,
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: an asymmetric sweeping wave crest built from two bold tapered curved ribbons that swell cleanly and taper to sharp points with a generous negative-space channel between them, bold enough for a 24px favicon."
+  },
+  {
+    "id": "09-iso-cube-cut",
+    "category": "isometric",
+    "symmetry": null,
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: an isometric cutaway cube showing three distinct bold geometric faces separated by crisp uniform negative-space channels and an inner corner notch, bold enough for a 24px favicon."
+  },
+  {
+    "id": "10-quad-clover-xor",
+    "category": "modular",
+    "symmetry": "mirror_xy",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a 4-way mirror-symmetric Bauhaus modular mark built from four overlapping quarter-discs around a central diamond negative-space cutout, bold enough for a 24px favicon."
+  },
+  {
+    "id": "11-crescent-sails",
+    "category": "curved_geometric",
+    "symmetry": null,
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: two clean overlapping crescent sails leaning forward in motion with a crisp transparent negative-space halo gap separating the front sail from the rear sail, bold enough for a 24px favicon."
+  },
+  {
+    "id": "12-split-monolith",
+    "category": "modular",
+    "symmetry": "mirror_y",
+    "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a horizontally mirror-symmetric bold geometric mark consisting of two opposing stepped blocks facing a centered diamond void, bold enough for a 24px favicon."
+  }
+]

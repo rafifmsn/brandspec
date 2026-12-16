@@ -1,0 +1,105 @@
+{
+  "id": "07-hex-chamber",
+  "category": "polar",
+  "symmetry": "rotate_6",
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a 6-fold rotationally symmetric hexagonal turbine mark built from six identical angular segments surrounding a clean circular void, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 6.823,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 1.98,
+      "prompt_tokens": 315,
+      "completion_tokens": 226,
+      "cost_usd": 0.00289,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 3.15,
+      "prompt_tokens": 5225,
+      "completion_tokens": 426,
+      "cost_usd": 0.01471,
+      "retries": 0
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 21839,
+      "path_count": 25,
+      "primitive_count": 25,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.442,
+      "ink_ratio_24px": 0.13,
+      "bbox_aspect": 1.2,
+      "island_count": 11,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.3,
+      "symmetry_mode": "rotate_6",
+      "symmetry_iou": 0.7819,
+      "warnings": [
+        "Symmetry (rotate_6) IoU=0.7819 is below 0.92 threshold"
+      ],
+      "passed": false
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 452,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.241,
+      "ink_ratio_24px": 0.139,
+      "bbox_aspect": 1.15,
+      "island_count": 1,
+      "island_count_24px": 6,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.29,
+      "symmetry_mode": "rotate_6",
+      "symmetry_iou": 0.8689,
+      "warnings": [
+        "Symmetry (rotate_6) IoU=0.8689 is below 0.92 threshold"
+      ],
+      "passed": false
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 1155,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.445,
+      "ink_ratio_24px": 0.262,
+      "bbox_aspect": 1.03,
+      "island_count": 1,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.04,
+      "symmetry_mode": "rotate_6",
+      "symmetry_iou": 0.9846,
+      "warnings": [],
+      "passed": true
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "id": "02-arch-portal",
+  "category": "bilateral",
+  "symmetry": "mirror_x",
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a bilaterally symmetric architectural archway monolith with a sharp inner threshold cutout and balanced vertical proportions, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 8.338,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 9.687,
+      "prompt_tokens": 313,
+      "completion_tokens": 982,
+      "cost_usd": 0.010446,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 9.658,
+      "prompt_tokens": 5223,
+      "completion_tokens": 1123,
+      "cost_usd": 0.021676,
+      "retries": 0
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 7719,
+      "path_count": 3,
+      "primitive_count": 3,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.771,
+      "ink_ratio_24px": 0.137,
+      "bbox_aspect": 1.02,
+      "island_count": 1,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.74,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.8765,
+      "warnings": [
+        "Too heavy inside bounding box (ink=0.77 > 0.72)",
+        "Symmetry (mirror_x) IoU=0.8765 is below 0.92 threshold"
+      ],
+      "passed": false
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 235,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.595,
+      "ink_ratio_24px": 0.267,
+      "bbox_aspect": 1.39,
+      "island_count": 1,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 1.23,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.956,
+      "warnings": [],
+      "passed": true
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 447,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.633,
+      "ink_ratio_24px": 0.288,
+      "bbox_aspect": 1.33,
+      "island_count": 1,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.18,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.9972,
+      "warnings": [],
+      "passed": true
+    }
+  }
+}

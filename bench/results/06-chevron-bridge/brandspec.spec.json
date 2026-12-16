@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "name": "Double Chevron Shield",
+  "concept": "Two stacked interlocking downward chevrons separated by a uniform mitered gap, forming a compact bilaterally symmetric shield silhouette",
+  "category": "geometric",
+  "unit": 40.0,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "upper",
+      "op": "unite",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.0,
+              -2.6
+            ],
+            [
+              0.0,
+              0.4
+            ],
+            [
+              3.0,
+              -2.6
+            ],
+            [
+              3.0,
+              -0.6
+            ],
+            [
+              0.0,
+              2.4
+            ],
+            [
+              -3.0,
+              -0.6
+            ]
+          ],
+          "closed": true,
+          "width": 0.0,
+          "corner_radius": 0.15,
+          "cap": "butt",
+          "join": "miter",
+          "miter_limit": 4.0
+        }
+      ]
+    },
+    {
+      "id": "lower",
+      "op": "unite",
+      "halo": 0.4,
+      "halo_join": "miter",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "halo_targets": [
+        "upper"
+      ],
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "grid_path",
+          "points": [
+            [
+              -3.0,
+              0.6
+            ],
+            [
+              0.0,
+              3.6
+            ],
+            [
+              3.0,
+              0.6
+            ],
+            [
+              3.0,
+              2.6
+            ],
+            [
+              0.0,
+              5.6
+            ],
+            [
+              -3.0,
+              2.6
+            ]
+          ],
+          "closed": true,
+          "width": 0.0,
+          "corner_radius": 0.15,
+          "cap": "butt",
+          "join": "miter",
+          "miter_limit": 4.0
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 120.0,
+    "optical_center": true,
+    "invert": false,
+    "precision": 2,
+    "fill": "#000000",
+    "corner_radius": 0.0
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "name": "Quarter Disc Diamond",
+  "concept": "Four overlapping quarter-discs mirrored around a central diamond negative-space cutout, Bauhaus modular construction",
+  "category": "geometric",
+  "unit": 40.0,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "discs",
+      "op": "unite",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "arc_band",
+          "center": [
+            0.5,
+            0.5
+          ],
+          "radius": 1.75,
+          "start_deg": 90.0,
+          "end_deg": 180.0,
+          "width": 3.5,
+          "fill_sector": true,
+          "cap": "butt"
+        }
+      ],
+      "symmetry": {
+        "type": "mirror_xy",
+        "count": 4,
+        "scale_step": 1.0,
+        "offset": 0.0,
+        "center": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "diamond",
+      "op": "subtract",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "polygon",
+          "center": [
+            0.0,
+            0.0
+          ],
+          "sides": 4,
+          "radius": 1.5,
+          "angle_deg": 0.0,
+          "corner_radius": 0.1
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 120.0,
+    "optical_center": true,
+    "invert": false,
+    "precision": 2,
+    "fill": "#000000",
+    "corner_radius": 0.0
+  }
+}

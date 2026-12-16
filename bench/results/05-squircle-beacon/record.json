@@ -1,0 +1,105 @@
+{
+  "id": "05-squircle-beacon",
+  "category": "bilateral",
+  "symmetry": "mirror_x",
+  "prompt": "Minimalist monochrome black geometric logomark on a transparent background: a bold squircle frame with a clean negative-space vertical beam rising from the bottom edge to a centered circular core, bilaterally symmetric, bold enough for a 24px favicon.",
+  "meta": {
+    "recraft": {
+      "model": "recraft/recraft-v4.1-vector",
+      "latency_s": 8.325,
+      "cost_usd": 0.08,
+      "retries": 0
+    },
+    "raw_svg": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 2.008,
+      "prompt_tokens": 319,
+      "completion_tokens": 178,
+      "cost_usd": 0.002418,
+      "retries": 0
+    },
+    "brandspec": {
+      "model": "anthropic/claude-sonnet-5.5",
+      "latency_s": 3.079,
+      "prompt_tokens": 5229,
+      "completion_tokens": 490,
+      "cost_usd": 0.015358,
+      "retries": 0
+    }
+  },
+  "audits": {
+    "recraft": {
+      "valid_xml": true,
+      "svg_bytes": 8028,
+      "path_count": 4,
+      "primitive_count": 4,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.72,
+      "ink_ratio_24px": 0.401,
+      "bbox_aspect": 1.01,
+      "island_count": 2,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 0.46,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.9715,
+      "warnings": [],
+      "passed": true
+    },
+    "raw_svg": {
+      "valid_xml": true,
+      "svg_bytes": 321,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.803,
+      "ink_ratio_24px": 0.479,
+      "bbox_aspect": 1.0,
+      "island_count": 1,
+      "island_count_24px": 1,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 1.23,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.977,
+      "warnings": [
+        "Too heavy inside bounding box (ink=0.80 > 0.72)"
+      ],
+      "passed": false
+    },
+    "brandspec": {
+      "valid_xml": true,
+      "svg_bytes": 1593,
+      "path_count": 1,
+      "primitive_count": 1,
+      "has_raster_image": false,
+      "has_text_element": false,
+      "opaque_background_fill": false,
+      "fake_white_cutout": false,
+      "white_leak_ratio": 0.0,
+      "transparency_clean": true,
+      "ink_ratio": 0.806,
+      "ink_ratio_24px": 0.493,
+      "bbox_aspect": 1.0,
+      "island_count": 2,
+      "island_count_24px": 2,
+      "tiny_island_count": 0,
+      "optical_drift_pct": 1.32,
+      "symmetry_mode": "mirror_x",
+      "symmetry_iou": 0.9736,
+      "warnings": [
+        "Too heavy inside bounding box (ink=0.81 > 0.72)"
+      ],
+      "passed": false
+    }
+  }
+}

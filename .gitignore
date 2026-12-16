@@ -8,3 +8,5 @@ build/
 *.egg-info/
 frontend/node_modules/
 .pnpm-store/
+.env
+bench/.env

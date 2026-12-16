@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "name": "Archway Monolith",
+  "concept": "Bilaterally symmetric arch monolith with a sharp-edged doorway threshold cut through the base, reading as two bold piers under a round lintel",
+  "category": "geometric",
+  "unit": 40.0,
+  "grid": {
+    "type": "square",
+    "divisions": 8
+  },
+  "layers": [
+    {
+      "id": "monolith",
+      "op": "unite",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0.0,
+            -1.5
+          ],
+          "radius": 3.0
+        },
+        {
+          "type": "rect",
+          "center": [
+            0.0,
+            1.0
+          ],
+          "width": 6.0,
+          "height": 5.0,
+          "corner_radius": 0.0,
+          "angle_deg": 0.0
+        }
+      ]
+    },
+    {
+      "id": "doorway",
+      "op": "subtract",
+      "halo": 0.0,
+      "halo_join": "round",
+      "halo_cap": "round",
+      "halo_miter_limit": 4.0,
+      "offset": 0.0,
+      "shapes": [
+        {
+          "type": "circle",
+          "center": [
+            0.0,
+            -0.8
+          ],
+          "radius": 1.3
+        },
+        {
+          "type": "rect",
+          "center": [
+            0.0,
+            1.6
+          ],
+          "width": 2.6,
+          "height": 4.8,
+          "corner_radius": 0.0,
+          "angle_deg": 0.0
+        }
+      ]
+    }
+  ],
+  "post": {
+    "canvas_size": 1000,
+    "padding": 120.0,
+    "optical_center": true,
+    "invert": false,
+    "precision": 2,
+    "fill": "#000000",
+    "corner_radius": 0.0
+  }
+}
