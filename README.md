@@ -26,6 +26,7 @@
   <a href="#how-it-works">How It Works</a> &middot;
   <a href="#installation">Installation</a> &middot;
   <a href="#documentation">Documentation</a> &middot;
+  <a href="https://github.com/rafifmsn/brandspec/blob/main/docs/benchmarks.md">Benchmarks</a> &middot;
   <a href="#development">Development</a>
 </p>
 
@@ -72,29 +73,34 @@ npx skills add rafifmsn/brandspec
 
 ## Documentation
 
-- [CLI and Specification Reference](https://github.com/rafifmsn/brandspec/blob/main/docs/reference.md): CLI command table, grid/shape DSL reference, and Python library export API.
+- [Benchmarks](https://github.com/rafifmsn/brandspec/blob/main/docs/benchmarks.md): Controlled 12-prompt comparison across Recraft v4.1 Vector, raw Frontier LLM SVG, and BrandSpec JSON with automated hygiene audits and blind pairwise VLM judging.
+- [CLI and Specification Reference](https://github.com/rafifmsn/brandspec/blob/main/docs/reference.md): CLI command table, grid/shape DSL reference, and Python library export and audit API.
 - [Studio Guide](https://github.com/rafifmsn/brandspec/blob/main/docs/studio.md): Infinite-canvas shortcuts, solid/gradient pickers, round branching, and Bento exports.
 - [Architecture Decisions](https://github.com/rafifmsn/brandspec/blob/main/docs/decisions.md): Design trade-offs and runtime constraints.
 
+### CLI Commands
+
 <details>
-<summary><strong>CLI Commands</strong></summary>
+<summary>Show all 20 commands</summary>
 
 | Command | Description |
 | :--- | :--- |
 | `brandspec archetypes` | Lists all bundled mark starter templates. |
 | `brandspec init <archetype> --out <path>` | Copies a bundled archetype spec to a working `spec.json`. |
-| `brandspec build <spec.json> [--out-dir <dir>] [--strict]` | Compiles `logo.svg`, `sheet.png`, `metrics.json`, `meta.json`, and locked `spec.json`. Exits with code `2` under `--strict` if any quality warning triggers. |
-| `brandspec check <spec.json>` | Validates the schema and prints `metrics.json` without writing output files. |
+| `brandspec build <spec.json\|-> [--out-dir <dir>] [--strict]` | Compiles `logo.svg`, `sheet.png`, `metrics.json`, `meta.json`, and locked `spec.json` (accepts `-` for stdin). Exits with code `2` under `--strict` if any quality warning triggers. |
+| `brandspec batch <specs...\|-> [--out-dir <dir>] [--strict]` | Compiles multiple mark specs (files, JSON array, directory, or `-` stdin) in one pass into Studio-compatible folders and a combined positive/dark/24px `contact_sheet.png`. |
+| `brandspec check <spec.json\|->` | Validates the schema and prints `metrics.json` without writing output files (accepts `-` for stdin). |
+| `brandspec audit <file.svg\|-> [--symmetry <mode>] [--profile mark\|wordmark\|lockup] [--strict]` | Audits any external or compiled SVG for XML validity, embedded `<image>`/`<text>`, opaque backgrounds, fake white cutouts, 24px legibility, and centroid-centered symmetry IoU. |
 | `brandspec schema <engine>` | Prints the JSON Schema for `mark`, `wordmark`, `lockup`, `tokens`, `kit`, `icons`, `pattern`, `sweep`, or `manifest`. |
 | `brandspec sweep <spec.json> [--set path=v1,v2] [--sweep <sweep.json>]` | Compiles a bounded parameter matrix (`--max-variants`, `--only-passed`, `--review`) into studio-ready variants and `contact_sheet.png`. |
 | `brandspec review --dir <dir> [--wait] [--timeout 900]` | Starts the localhost review console and optionally blocks until human pin feedback is submitted to `review.json`. |
 | `brandspec serve --dir <dir> [--port 8420]` | Serves compiled outputs in the localhost review UI. |
-| `brandspec export <brand.json> [--out-dir <dir>] [--zip <file.zip>] [--no-fonts]` | Compiles a `BrandManifest` (or `KitSpec`) directly from JSON specs into structured `svg/`, `png/`, `jpg/`, `web/`, and reproducible `source/` assets. |
+| `brandspec export <brand.json> [--out-dir <dir>] [--zip <file.zip>] [--no-fonts]` | Compiles a `BrandManifest` (or `KitSpec`) directly from JSON specs into structured `svg/`, `png/`, `jpg/`, `web/`, and reproducible `source/` assets (including `icons` and `pattern` manifests). |
 | `brandspec kit build <spec.json> [--out-dir <dir>] [--zip <file.zip>] [--no-fonts]` | Alias for `brandspec export`. |
 | `brandspec tokens check <tokens.spec.json>` | Audits WCAG 2.1 and APCA contrast across declared token and surface pairs. |
 | `brandspec palette extract <image> [--colors 6] [--out <path>]` | Quantizes a reference image into deterministic hex `tokens.spec.json`. |
 | `brandspec wordmark fonts [--query <text>] [--json]` | Lists available `.ttf` and `.otf` system font paths for wordmarks. |
-| `brandspec wordmark build <wordmark.spec.json> [--out-dir <dir>]` | Outlines static `.ttf`/`.otf` glyphs via `fontTools` into a tight aspect-ratio `wordmark.svg` with kerning, ink traps, stencil cuts, and `sheet.png`. |
+| `brandspec wordmark build <wordmark.spec.json> [--out-dir <dir>]` | Outlines static `.ttf`/`.otf` glyphs via `fontTools` into a tight aspect-ratio `wordmark.svg` with OpenType `GPOS` and legacy `kern` kerning, concavity-aware ink traps, stencil cuts, and `sheet.png`. |
 | `brandspec lockup build <lockup.spec.json> [--out-dir <dir>]` | Pairs mark and wordmark into tight aspect-ratio horizontal, stacked, or badge `lockup.svg`, `lockup-clearspace.svg`, and `sheet.png`. |
 | `brandspec icons build <icons.spec.json> [--out-dir <dir>]` | Compiles matched `24x24` icon sets inheriting mark geometry defaults. |
 | `brandspec pattern build <pattern.spec.json> [--out-dir <dir>]` | Compiles 3x3 periodic-wrapped seamless tiling SVG patterns. |
