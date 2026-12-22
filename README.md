@@ -74,7 +74,7 @@ npx skills add rafifmsn/brandspec
 ## Documentation
 
 - [Benchmarks](https://github.com/rafifmsn/brandspec/blob/main/docs/benchmarks.md): Controlled 12-prompt comparison across Recraft v4.1 Vector, raw Frontier LLM SVG, and BrandSpec JSON with automated hygiene audits and blind pairwise VLM judging.
-- [CLI and Specification Reference](https://github.com/rafifmsn/brandspec/blob/main/docs/reference.md): CLI command table, grid/shape DSL reference, and Python library export and audit API.
+- [CLI and Spec Reference](https://github.com/rafifmsn/brandspec/blob/main/docs/reference.md): CLI command table, grid/shape DSL reference, and Python library export and audit API.
 - [Studio Guide](https://github.com/rafifmsn/brandspec/blob/main/docs/studio.md): Infinite-canvas shortcuts, solid/gradient pickers, round branching, and Bento exports.
 - [Architecture Decisions](https://github.com/rafifmsn/brandspec/blob/main/docs/decisions.md): Design trade-offs and runtime constraints.
 

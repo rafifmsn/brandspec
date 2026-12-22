@@ -234,3 +234,109 @@ def test_brand_manifest_export_zip_fonts_and_offline_repro(tmp_path: Path) -> No
     assert main(["export", str(out_dir / "source/brand.json"), "--zip", str(no_fonts_zip), "--no-fonts"]) == 0
     with zipfile.ZipFile(no_fonts_zip) as zf:
         assert not any(n.startswith("source/fonts/") for n in zf.namelist())
+
+
+def test_og_card_borderless_centered_variants_and_contrast_fallback(tmp_path: Path) -> None:
+    from brandspec import build_brand_bundle
+
+    # 1. Mark-only monochrome: flat bg_canvas, no container border, centered mark only
+    mark_only_manifest = BrandManifest(
+        name="Aero Wing",
+        tagline="Twin parallel swept aerodynamic crescent wings",
+        mark=str(ARCHETYPES_DIR / "ribbon-weave.json"),
+    )
+    files_a = build_brand_bundle(mark_only_manifest, base_dir=tmp_path)
+    files_b = build_brand_bundle(mark_only_manifest, base_dir=tmp_path)
+    assert files_a["web/og-card.png"] == files_b["web/og-card.png"]
+
+    with Image.open(io.BytesIO(files_a["web/og-card.png"])) as og:
+        assert og.size == (1200, 630)
+        arr = np.asarray(og.convert("RGB"))
+        bg = arr[0, 0]
+        assert tuple(int(c) for c in bg) == (11, 12, 14)
+        # Flat borderless backdrop across outer margins (no inset border at margin=48)
+        assert np.all(arr[:80, :] == bg)
+        assert np.all(arr[-80:, :] == bg)
+        # Bright mark ink is centered horizontally (no right-aligned Pillow text)
+        ink_mask = arr.max(axis=2) > 160
+        ys, xs = np.nonzero(ink_mask)
+        assert len(xs) > 5000
+        assert abs(float(xs.mean()) - 600.0) < 25.0
+        assert abs(float(ys.mean()) - 315.0) < 25.0
+        assert int(xs.max()) < 950
+
+    # 2. Wordmark-only manifest emits centered web/og-card.png
+    font_file = build_fixture_ttf(tmp_path / "wm-font.ttf")
+    wm_path = tmp_path / "wordmark.spec.json"
+    wm_path.write_text(
+        json.dumps({"name": "Avi", "text": "AVI", "font_path": str(font_file), "unit": 40.0}),
+        encoding="utf-8",
+    )
+    wm_only_manifest = BrandManifest(name="Avi", wordmark=str(wm_path))
+    wm_files = build_brand_bundle(wm_only_manifest, base_dir=tmp_path)
+    assert "web/og-card.png" in wm_files
+    with Image.open(io.BytesIO(wm_files["web/og-card.png"])) as wm_og:
+        assert wm_og.size == (1200, 630)
+        wm_arr = np.asarray(wm_og.convert("RGB"))
+        ys, xs = np.nonzero(wm_arr.max(axis=2) > 160)
+        assert len(xs) > 1000
+        assert abs(float(xs.mean()) - 600.0) < 35.0
+
+    # 3. Mark + wordmark (without explicit lockup) emits balanced centered pair
+    pair_manifest = BrandManifest(
+        name="Avi",
+        mark=str(ARCHETYPES_DIR / "ribbon-weave.json"),
+        wordmark=str(wm_path),
+    )
+    pair_files = build_brand_bundle(pair_manifest, base_dir=tmp_path)
+    with Image.open(io.BytesIO(pair_files["web/og-card.png"])) as pair_og:
+        assert pair_og.size == (1200, 630)
+        pair_arr = np.asarray(pair_og.convert("RGB"))
+        ys, xs = np.nonzero(pair_arr.max(axis=2) > 160)
+        assert xs.min() < 500 and xs.max() > 700
+        bbox_cx = 0.5 * (int(xs.min()) + int(xs.max()))
+        bbox_cy = 0.5 * (int(ys.min()) + int(ys.max()))
+        assert abs(bbox_cx - 600.0) <= 3.0
+        assert abs(bbox_cy - 315.0) <= 3.0
+
+    # 4. Bright gradient mark keeps real color on flat dark bg_canvas
+    grad_spec = json.loads((ARCHETYPES_DIR / "ribbon-weave.json").read_text(encoding="utf-8"))
+    grad_spec["post"]["fill"] = {
+        "type": "linear",
+        "angle_deg": 135,
+        "stops": [{"offset": 0.0, "color": "#38bdf8"}, {"offset": 1.0, "color": "#818cf8"}],
+    }
+    grad_path = tmp_path / "grad-mark.spec.json"
+    grad_path.write_text(json.dumps(grad_spec), encoding="utf-8")
+    grad_files = build_brand_bundle(BrandManifest(name="Grad", mark=str(grad_path)), base_dir=tmp_path)
+    with Image.open(io.BytesIO(grad_files["web/og-card.png"])) as grad_og:
+        g_arr = np.asarray(grad_og.convert("RGB"))
+        assert tuple(int(c) for c in g_arr[0, 0]) == (11, 12, 14)
+        assert int(g_arr[:, :, 2].max()) > 220
+
+    # 5. Dark solid brand color falls back to light monochrome ink on flat dark bg_canvas
+    dark_spec = json.loads((ARCHETYPES_DIR / "ribbon-weave.json").read_text(encoding="utf-8"))
+    dark_spec["post"]["fill"] = "#1e293b"
+    dark_path = tmp_path / "dark-mark.spec.json"
+    dark_path.write_text(json.dumps(dark_spec), encoding="utf-8")
+    dark_files = build_brand_bundle(BrandManifest(name="Slate", mark=str(dark_path)), base_dir=tmp_path)
+    with Image.open(io.BytesIO(dark_files["web/og-card.png"])) as dark_og:
+        d_arr = np.asarray(dark_og.convert("RGB"))
+        assert tuple(int(c) for c in d_arr[0, 0]) == (11, 12, 14)
+        assert int(d_arr.max()) > 220
+
+    # 6. Explicit light bg_canvas in tokens uses flat light backdrop with dark ink
+    light_tokens = tmp_path / "light.tokens.spec.json"
+    light_tokens.write_text(json.dumps({"name": "Light", "bg_canvas": "#ffffff"}), encoding="utf-8")
+    light_files = build_brand_bundle(
+        BrandManifest(
+            name="Light Brand",
+            mark=str(ARCHETYPES_DIR / "ribbon-weave.json"),
+            tokens=str(light_tokens),
+        ),
+        base_dir=tmp_path,
+    )
+    with Image.open(io.BytesIO(light_files["web/og-card.png"])) as light_og:
+        l_arr = np.asarray(light_og.convert("RGB"))
+        assert tuple(int(c) for c in l_arr[0, 0]) == (255, 255, 255)
+        assert int(l_arr.min()) < 40

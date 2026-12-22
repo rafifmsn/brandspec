@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 import io
 import json
 from pathlib import Path
 import zipfile
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image
 import resvg_py
 
 from ...core.paths import render_svg_doc
@@ -20,6 +22,7 @@ from ..mark.compiler import compile_spec
 from ..mark.schema import MarkSpec
 from ..pattern.compiler import compile_pattern
 from ..pattern.schema import PatternSpec
+from ..tokens.contrast import relative_luminance
 from ..tokens.schema import TokensSpec
 from ..wordmark.compiler import compile_wordmark
 from ..wordmark.schema import WordmarkSpec
@@ -82,59 +85,183 @@ def _render_tokens_css(tokens: TokensSpec) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _load_pil_font(size: int) -> ImageFont.ImageFont | ImageFont.FreeTypeFont:
-    try:
-        return ImageFont.load_default(size=size)
-    except TypeError:
-        return ImageFont.load_default()
+@dataclass(frozen=True)
+class _OgAsset:
+    dark_svg: str
+    light_svg: str
+    canvas_w: int
+    canvas_h: int
+    color_svg: str | None = None
+
+
+def _probe_ink(
+    svg_text: str,
+    canvas_w: int,
+    canvas_h: int,
+) -> tuple[tuple[float, float, float, float], np.ndarray]:
+    max_dim = 256
+    if canvas_w >= canvas_h:
+        probe_w = max_dim
+        probe_h = max(16, int(round(max_dim * canvas_h / max(1, canvas_w))))
+    else:
+        probe_h = max_dim
+        probe_w = max(16, int(round(max_dim * canvas_w / max(1, canvas_h))))
+    arr = np.asarray(_rasterize_rgba(svg_text, probe_w, probe_h))
+    alpha = arr[:, :, 3]
+    ys, xs = np.nonzero(alpha > 8)
+    if len(xs) == 0:
+        return (0.0, 0.0, 1.0, 1.0), np.empty((0, 3), dtype=np.uint8)
+    bbox = (
+        float(xs.min()) / probe_w,
+        float(ys.min()) / probe_h,
+        float(xs.max() + 1) / probe_w,
+        float(ys.max() + 1) / probe_h,
+    )
+    solid_mask = alpha > 128
+    if not np.any(solid_mask):
+        solid_mask = alpha > 32
+    ink_rgb = arr[solid_mask, :3]
+    return bbox, ink_rgb
+
+
+def _ink_contrast_p15(ink_rgb: np.ndarray, bg_hex: str) -> float:
+    if ink_rgb.size == 0:
+        return 0.0
+    s = ink_rgb.astype(np.float32) / 255.0
+    lin = np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
+    lum_fg = 0.2126 * lin[:, 0] + 0.7152 * lin[:, 1] + 0.0722 * lin[:, 2]
+    lum_bg = relative_luminance(bg_hex)
+    hi = np.maximum(lum_fg, lum_bg)
+    lo = np.minimum(lum_fg, lum_bg)
+    ratios = (hi + 0.05) / (lo + 0.05)
+    return float(np.percentile(ratios, 15))
+
+
+def _resolve_asset_svg(asset: _OgAsset, bg_hex: str) -> str:
+    fallback_svg = asset.light_svg if relative_luminance(bg_hex) < 0.35 else asset.dark_svg
+    if asset.color_svg is None:
+        return fallback_svg
+    _, ink_rgb = _probe_ink(asset.color_svg, asset.canvas_w, asset.canvas_h)
+    if _ink_contrast_p15(ink_rgb, bg_hex) >= 2.8:
+        return asset.color_svg
+    return fallback_svg
+
+
+def _rasterize_ink_crop(
+    svg_text: str,
+    canvas_w: int,
+    canvas_h: int,
+    max_ink_w: float,
+    max_ink_h: float,
+) -> Image.Image:
+    (nx0, ny0, nx1, ny1), _ = _probe_ink(svg_text, canvas_w, canvas_h)
+    ink_w_units = max(1e-4, canvas_w * (nx1 - nx0))
+    ink_h_units = max(1e-4, canvas_h * (ny1 - ny0))
+    scale = min(max_ink_w / ink_w_units, max_ink_h / ink_h_units)
+    render_w = max(1, int(round(canvas_w * scale)))
+    render_h = max(1, int(round(canvas_h * scale)))
+    rgba = _rasterize_rgba(svg_text, render_w, render_h)
+    arr = np.asarray(rgba)
+    ys, xs = np.nonzero(arr[:, :, 3] > 4)
+    if len(xs) == 0:
+        return rgba
+    return rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+
+
+def _pick_lockup_asset(
+    lockups: dict[str, _OgAsset],
+    og_size: tuple[int, int],
+) -> _OgAsset | None:
+    if not lockups:
+        return None
+    w, h = og_size
+    preferred = ("horizontal", "primary") if w >= h else ("stacked", "primary")
+    for key in preferred:
+        if key in lockups:
+            return lockups[key]
+    return lockups[sorted(lockups)[0]]
 
 
 def _render_og_card(
     manifest: BrandManifest,
     tokens: TokensSpec,
-    mark_light_svg: str,
-    wordmark_light_svg: str | None = None,
-    wordmark_aspect: float | None = None,
-) -> Image.Image:
+    mark_asset: _OgAsset | None = None,
+    wordmark_asset: _OgAsset | None = None,
+    lockup_assets: dict[str, _OgAsset] | None = None,
+) -> Image.Image | None:
     w, h = manifest.og_size
-    img = Image.new("RGB", (w, h), tokens.bg_canvas)
-    draw = ImageDraw.Draw(img)
+    bg_hex = tokens.bg_canvas
 
-    margin = 48
-    draw.rectangle(
-        [margin, margin, w - margin, h - margin],
-        fill=tokens.bg_surface,
-        outline=tokens.border,
-        width=2,
-    )
+    lockup = _pick_lockup_asset(lockup_assets or {}, manifest.og_size)
+    if lockup is not None:
+        svg_text = _resolve_asset_svg(lockup, bg_hex)
+        img = Image.new("RGB", (w, h), bg_hex)
+        crop = _rasterize_ink_crop(svg_text, lockup.canvas_w, lockup.canvas_h, w * 0.66, h * 0.42)
+        img.paste(crop, ((w - crop.width) // 2, (h - crop.height) // 2), mask=crop)
+        return img
 
-    mark_size = max(96, int(h * 0.36))
-    mark_rgba = _rasterize_rgba(mark_light_svg, mark_size, mark_size)
-    mark_x = margin + 64
-    mark_y = (h - mark_size) // 2
-    img.paste(mark_rgba, (mark_x, mark_y), mask=mark_rgba)
+    if mark_asset is not None and wordmark_asset is not None:
+        mark_svg = _resolve_asset_svg(mark_asset, bg_hex)
+        wm_svg = _resolve_asset_svg(wordmark_asset, bg_hex)
 
-    text_x = mark_x + mark_size + 56
-    avail_w = max(120, (w - margin - 56) - text_x)
-    tagline_font = _load_pil_font(max(18, int(h * 0.042)))
+        (mx0, my0, mx1, my1), _ = _probe_ink(mark_svg, mark_asset.canvas_w, mark_asset.canvas_h)
+        (wx0, wy0, wx1, wy1), _ = _probe_ink(wm_svg, wordmark_asset.canvas_w, wordmark_asset.canvas_h)
+        m_aspect = max(1e-4, mark_asset.canvas_w * (mx1 - mx0)) / max(
+            1e-4, mark_asset.canvas_h * (my1 - my0)
+        )
+        w_aspect = max(1e-4, wordmark_asset.canvas_w * (wx1 - wx0)) / max(
+            1e-4, wordmark_asset.canvas_h * (wy1 - wy0)
+        )
 
-    if wordmark_light_svg is not None and wordmark_aspect is not None and wordmark_aspect > 0:
-        wm_h = min(int(h * 0.16), max(36, int(avail_w / wordmark_aspect)))
-        wm_w = min(avail_w, max(48, int(round(wm_h * wordmark_aspect))))
-        wm_h = max(24, int(round(wm_w / wordmark_aspect)))
-        wm_rgba = _rasterize_rgba(wordmark_light_svg, wm_w, wm_h)
-        block_h = wm_h + (44 if manifest.tagline else 0)
-        wm_y = (h - block_h) // 2
-        img.paste(wm_rgba, (text_x, wm_y), mask=wm_rgba)
-        if manifest.tagline:
-            draw.text((text_x, wm_y + wm_h + 18), manifest.tagline, fill=tokens.text_secondary, font=tagline_font)
-    else:
-        title_font = _load_pil_font(max(28, int(h * 0.085)))
-        title_y = h // 2 - (44 if manifest.tagline else 28)
-        draw.text((text_x, title_y), manifest.name, fill=tokens.text_primary, font=title_font)
-        if manifest.tagline:
-            draw.text((text_x, title_y + int(h * 0.105)), manifest.tagline, fill=tokens.text_secondary, font=tagline_font)
-    return img
+        base_m_h = float(h) * 0.30
+        base_w_h = base_m_h * 0.56
+        base_gap = base_m_h * 0.28
+        pair_w = base_m_h * m_aspect + base_gap + base_w_h * w_aspect
+        pair_h = max(base_m_h, base_w_h)
+        fit = min((w * 0.68) / max(1.0, pair_w), (h * 0.38) / max(1.0, pair_h))
+
+        m_crop = _rasterize_ink_crop(
+            mark_svg,
+            mark_asset.canvas_w,
+            mark_asset.canvas_h,
+            base_m_h * m_aspect * fit + 2.0,
+            base_m_h * fit,
+        )
+        w_crop = _rasterize_ink_crop(
+            wm_svg,
+            wordmark_asset.canvas_w,
+            wordmark_asset.canvas_h,
+            base_w_h * w_aspect * fit + 2.0,
+            base_w_h * fit,
+        )
+        gap_px = max(12, int(round(base_gap * fit)))
+        total_w = m_crop.width + gap_px + w_crop.width
+        start_x = (w - total_w) // 2
+
+        img = Image.new("RGB", (w, h), bg_hex)
+        img.paste(m_crop, (start_x, (h - m_crop.height) // 2), mask=m_crop)
+        img.paste(w_crop, (start_x + m_crop.width + gap_px, (h - w_crop.height) // 2), mask=w_crop)
+        return img
+
+    if mark_asset is not None:
+        svg_text = _resolve_asset_svg(mark_asset, bg_hex)
+        img = Image.new("RGB", (w, h), bg_hex)
+        crop = _rasterize_ink_crop(
+            svg_text, mark_asset.canvas_w, mark_asset.canvas_h, w * 0.44, h * 0.44
+        )
+        img.paste(crop, ((w - crop.width) // 2, (h - crop.height) // 2), mask=crop)
+        return img
+
+    if wordmark_asset is not None:
+        svg_text = _resolve_asset_svg(wordmark_asset, bg_hex)
+        img = Image.new("RGB", (w, h), bg_hex)
+        crop = _rasterize_ink_crop(
+            svg_text, wordmark_asset.canvas_w, wordmark_asset.canvas_h, w * 0.66, h * 0.32
+        )
+        img.paste(crop, ((w - crop.width) // 2, (h - crop.height) // 2), mask=crop)
+        return img
+
+    return None
 
 
 def _scaled_height(cw: int, ch: int, target_w: int) -> int:
@@ -284,8 +411,9 @@ def build_brand_bundle(
 
     mark_dark_svg: str | None = None
     mark_light_svg: str | None = None
-    wm_light_svg: str | None = None
-    wm_aspect: float | None = None
+    og_mark_asset: _OgAsset | None = None
+    og_wordmark_asset: _OgAsset | None = None
+    og_lockup_assets: dict[str, _OgAsset] = {}
 
     if manifest.mark:
         mark_path = _resolve_rel(base_dir, manifest.mark)
@@ -295,6 +423,7 @@ def build_brand_bundle(
         has_mark_color = any(layer.fill is not None for layer in mark_spec.layers) or _has_distinct_color_fill(
             mark_spec.post.fill, tokens
         )
+        mark_color_svg = compiled_mark.svg_markup if has_mark_color else None
         mark_dark_svg, mark_light_svg = _emit_vector_family(
             files=files,
             category="mark",
@@ -306,7 +435,14 @@ def build_brand_bundle(
             title=safe_title,
             png_widths=manifest.png_widths,
             jpg_widths=manifest.jpg_widths,
-            color_svg=compiled_mark.svg_markup if has_mark_color else None,
+            color_svg=mark_color_svg,
+        )
+        og_mark_asset = _OgAsset(
+            dark_svg=mark_dark_svg,
+            light_svg=mark_light_svg,
+            canvas_w=size,
+            canvas_h=size,
+            color_svg=mark_color_svg,
         )
         mark_filename = _bundle_spec_file(
             files,
@@ -323,7 +459,8 @@ def build_brand_bundle(
         wm_spec = WordmarkSpec.model_validate(json.loads(wm_path.read_text(encoding="utf-8")))
         compiled_wm = compile_wordmark(wm_spec, base_dir=wm_path.parent)
         has_wm_color = _has_distinct_color_fill(wm_spec.post.fill, tokens)
-        _, wm_light_svg = _emit_vector_family(
+        wm_color_svg = compiled_wm.svg_markup if has_wm_color else None
+        wm_dark_svg, wm_light_svg = _emit_vector_family(
             files=files,
             category="wordmark",
             stem="wordmark",
@@ -334,9 +471,15 @@ def build_brand_bundle(
             title=safe_title,
             png_widths=manifest.png_widths,
             jpg_widths=manifest.jpg_widths,
-            color_svg=compiled_wm.svg_markup if has_wm_color else None,
+            color_svg=wm_color_svg,
         )
-        wm_aspect = compiled_wm.canvas_width / max(1, compiled_wm.canvas_height)
+        og_wordmark_asset = _OgAsset(
+            dark_svg=wm_dark_svg,
+            light_svg=wm_light_svg,
+            canvas_w=compiled_wm.canvas_width,
+            canvas_h=compiled_wm.canvas_height,
+            color_svg=wm_color_svg,
+        )
         wm_dump = wm_spec.model_dump(mode="json", exclude_none=True)
         if include_fonts:
             resolved_font = _resolve_rel(wm_path.parent, wm_spec.font_path)
@@ -365,7 +508,8 @@ def build_brand_bundle(
                 or lockup_spec.wordmark_fill is not None
                 or (lockup_spec.fill is not None and _has_distinct_color_fill(lockup_spec.fill, tokens))
             )
-            _emit_vector_family(
+            lockup_color_svg = compiled_lockup.svg_markup if has_lockup_color else None
+            l_dark_svg, l_light_svg = _emit_vector_family(
                 files=files,
                 category="lockup",
                 stem=stem,
@@ -376,7 +520,14 @@ def build_brand_bundle(
                 title=safe_title,
                 png_widths=manifest.png_widths,
                 jpg_widths=manifest.jpg_widths,
-                color_svg=compiled_lockup.svg_markup if has_lockup_color else None,
+                color_svg=lockup_color_svg,
+            )
+            og_lockup_assets[variant] = _OgAsset(
+                dark_svg=l_dark_svg,
+                light_svg=l_light_svg,
+                canvas_w=compiled_lockup.canvas_width,
+                canvas_h=compiled_lockup.canvas_height,
+                color_svg=lockup_color_svg,
             )
 
             l_dump = lockup_spec.model_dump(mode="json", exclude_none=True)
@@ -407,15 +558,6 @@ def build_brand_bundle(
             l_wm_spec = WordmarkSpec.model_validate(
                 json.loads(l_wm_path.read_text(encoding="utf-8"))
             )
-            if wm_light_svg is None:
-                derived_wm = compile_wordmark(l_wm_spec, base_dir=l_wm_path.parent)
-                wm_light_svg = render_svg_doc(
-                    derived_wm.svg_d,
-                    (derived_wm.canvas_width, derived_wm.canvas_height),
-                    fill=tokens.mark_dark,
-                    title=safe_title,
-                )
-                wm_aspect = derived_wm.canvas_width / max(1, derived_wm.canvas_height)
             l_wm_dump = l_wm_spec.model_dump(mode="json", exclude_none=True)
             if include_fonts:
                 resolved_font = _resolve_rel(l_wm_path.parent, l_wm_spec.font_path)
@@ -492,15 +634,16 @@ def build_brand_bundle(
         files["web/icon-maskable-512.png"] = _png_bytes(
             _compose_square_icon(mark_light_svg, 512, tokens.bg_canvas, manifest.pwa_padding)
         )
-        files["web/og-card.png"] = _png_bytes(
-            _render_og_card(
-                manifest,
-                tokens,
-                mark_light_svg,
-                wordmark_light_svg=wm_light_svg,
-                wordmark_aspect=wm_aspect,
-            )
-        )
+
+    og_img = _render_og_card(
+        manifest,
+        tokens,
+        mark_asset=og_mark_asset,
+        wordmark_asset=og_wordmark_asset,
+        lockup_assets=og_lockup_assets,
+    )
+    if og_img is not None:
+        files["web/og-card.png"] = _png_bytes(og_img)
 
     files["web/tokens.css"] = _render_tokens_css(tokens).encode("utf-8")
     files["source/brand.json"] = (json.dumps(source_manifest, indent=2) + "\n").encode("utf-8")
