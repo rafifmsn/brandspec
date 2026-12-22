@@ -708,11 +708,10 @@ def test_production_kit_export_full_folders_icons_pattern_and_lockup_only(tmp_pa
     mark_audit = audit_svg((out_dir / "svg/mark/mark-dark.svg").read_text(encoding="utf-8"))
     assert mark_audit.passed, f"Exported mark failed audit: {mark_audit}"
 
-    # OG card has actual rendered wordmark/text pixels in right half
+    # OG card renders centered vector lockup across both halves
     with Image.open(out_dir / "web/og-card.png") as og_img:
         assert og_img.size == (1200, 630)
         right_half = np.asarray(og_img.convert("RGB"))[:, 450:1100, :]
-        # Must contain bright foreground pixels from vector wordmark + tagline
         assert np.any(right_half > 180)
 
     # Offline round-trip rebuild from source/brand.json reproduces icons & pattern too
