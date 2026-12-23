@@ -284,3 +284,99 @@ def test_solid_and_gradient_fills_compile_deterministically() -> None:
     )
     radial_compiled = compile_spec(radial_spec)
     assert '<radialGradient id="brand-fill"' in radial_compiled.svg_markup
+
+
+def test_multi_layer_svg_emits_data_layer_ids() -> None:
+    spec = MarkSpec.model_validate(
+        {
+            "name": "Layered Mark",
+            "concept": "Two colored bars with halo clearance",
+            "unit": 40,
+            "layers": [
+                {
+                    "id": "base-bar",
+                    "op": "unite",
+                    "fill": "#0ea5e9",
+                    "shapes": [{"type": "rect", "center": [0, 0], "width": 6, "height": 1.2}],
+                },
+                {
+                    "id": "top-bar",
+                    "op": "unite",
+                    "halo": 0.35,
+                    "fill": {
+                        "type": "linear",
+                        "angle_deg": 45,
+                        "stops": [
+                            {"offset": 0.0, "color": "#6366f1"},
+                            {"offset": 1.0, "color": "#ec4899"},
+                        ],
+                    },
+                    "shapes": [{"type": "rect", "center": [0, 0], "width": 1.2, "height": 6}],
+                },
+            ],
+        }
+    )
+    compiled = compile_spec(spec)
+    assert 'data-layer-id="base-bar"' in compiled.svg_markup
+    assert 'data-layer-id="top-bar"' in compiled.svg_markup
+    assert analyze_compiled(compiled).passed
+
+
+def test_boolean_sliver_pruning_removes_halo_corner_specks_and_preserves_dots() -> None:
+    raw_spec = {
+        "name": "Halo Sliver Repro",
+        "concept": "Bar with slight protrusion past a halo carve that leaves a tiny corner speck",
+        "unit": 40,
+        "layers": [
+            {
+                "id": "base",
+                "op": "unite",
+                "shapes": [{"type": "rect", "center": [0, 0], "width": 6.0, "height": 1.2}],
+            },
+            {
+                "id": "cutter",
+                "op": "unite",
+                "halo": 0.35,
+                "halo_join": "miter",
+                "shapes": [{"type": "rect", "center": [2.25, 0.32], "width": 0.72, "height": 3.4}],
+            },
+        ],
+    }
+
+    unpruned = compile_spec(MarkSpec.model_validate({**raw_spec, "post": {"prune_slivers": False}}))
+    pruned = compile_spec(MarkSpec.model_validate({**raw_spec, "post": {"prune_slivers": True}}))
+
+    unpruned_metrics = analyze_compiled(unpruned)
+    pruned_metrics = analyze_compiled(pruned)
+
+    assert unpruned.contour_count > pruned.contour_count
+    assert pruned_metrics.tiny_island_count == 0
+    assert pruned_metrics.passed
+
+    intentional_dot_spec = MarkSpec.model_validate(
+        {
+            "name": "Intentional Accent Dot",
+            "concept": "Frame plus small intentional circle dot with unrelated notch cut",
+            "unit": 40,
+            "layers": [
+                {
+                    "id": "stem-and-dot",
+                    "op": "unite",
+                    "shapes": [
+                        {"type": "ring", "center": [0, 0], "outer_radius": 2.4, "inner_radius": 1.3},
+                        {"type": "circle", "center": [2.8, -2.0], "radius": 0.35},
+                    ],
+                },
+                {
+                    "id": "notch",
+                    "op": "subtract",
+                    "shapes": [{"type": "rect", "center": [0, 2.0], "width": 1.0, "height": 1.4}],
+                },
+            ],
+        }
+    )
+    dot_compiled = compile_spec(intentional_dot_spec)
+    dot_metrics = analyze_compiled(dot_compiled)
+    assert dot_metrics.island_count == 2
+    assert dot_metrics.tiny_island_count == 0
+    assert dot_metrics.passed

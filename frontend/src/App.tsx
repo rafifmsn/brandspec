@@ -40,17 +40,25 @@ import type {
   ScalePreset,
   SessionPayload,
   StudioPersisted,
+  SvgLayerInfo,
   ToolMode,
   ViewMode,
 } from "./types";
-import { fillOpacityPercent, fillSummaryLabel, fillToCss } from "./utils/color";
+import {
+  cloneFill,
+  fillOpacityPercent,
+  fillsEqual,
+  fillSummaryLabel,
+  fillToCss,
+  mixedSwatchCss,
+} from "./utils/color";
 import {
   exportBentoPng,
   exportFramePng,
   exportFrameSvg,
   exportFramesZip,
 } from "./utils/export";
-import { extractDefaultSvgFill, framePctToGrid, renderStyledSvg } from "./utils/svg";
+import { extractSvgLayers, framePctToGrid, renderStyledSvg } from "./utils/svg";
 import { BentoView } from "./components/BentoView";
 import { ColorPickerPopover } from "./components/ColorPickerPopover";
 
@@ -93,6 +101,48 @@ function buildDefaultBento(frames: CanvasFrame[]): BentoItem[] {
 
 type ResizeHandle = "tl" | "tr" | "bl" | "br";
 
+type PickerTarget =
+  | { kind: "surface" }
+  | { kind: "mark" }
+  | { kind: "layer"; layerKey: string; label: string }
+  | null;
+
+interface MarqueeBox {
+  startX: number;
+  startY: number;
+  currentX: number;
+  currentY: number;
+}
+
+const DEFAULT_FALLBACK_MARK_FILL: FillValue = {
+  type: "solid",
+  color: "#000000",
+  opacity: 1,
+};
+
+function hasLayerOverrides(frame: CanvasFrame): boolean {
+  return Boolean(frame.layerFills && Object.keys(frame.layerFills).length > 0);
+}
+
+function getFrameEffectiveMarkState(
+  frame: CanvasFrame,
+  layers: SvgLayerInfo[]
+): { uniform: FillValue | null; representative: FillValue[] } {
+  if (frame.markFill) {
+    return { uniform: frame.markFill, representative: [frame.markFill] };
+  }
+  if (layers.length === 0) {
+    return { uniform: DEFAULT_FALLBACK_MARK_FILL, representative: [DEFAULT_FALLBACK_MARK_FILL] };
+  }
+  const effective = layers.map((l) => frame.layerFills?.[l.key] ?? l.compiledFill);
+  const first = effective[0];
+  const allSame = effective.every((f) => fillsEqual(f, first));
+  return {
+    uniform: allSame ? first : null,
+    representative: effective,
+  };
+}
+
 export const App: React.FC = () => {
   const [session, setSession] = useState<SessionPayload | null>(null);
   const [activeRoundKey, setActiveRoundKey] = useState<string>("current");
@@ -111,7 +161,9 @@ export const App: React.FC = () => {
   const [renameDraft, setRenameDraft] = useState("");
   const [frameQuery, setFrameQuery] = useState("");
 
-  const [pickerTarget, setPickerTarget] = useState<"surface" | "mark" | null>(null);
+  const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
+  const [hoveredLayerKey, setHoveredLayerKey] = useState<string | null>(null);
+  const [marquee, setMarquee] = useState<MarqueeBox | null>(null);
 
   const [status, setStatus] = useState<ReviewStatus>("revise");
   const [roundMessage, setRoundMessage] = useState("");
@@ -188,6 +240,24 @@ export const App: React.FC = () => {
     () => activeFrames.filter((f) => selectedIds.includes(f.id)),
     [activeFrames, selectedIds]
   );
+
+  const svgLayersByCandidate = useMemo(() => {
+    const map: Record<string, SvgLayerInfo[]> = {};
+    for (const [cid, raw] of Object.entries(svgCache)) {
+      map[cid] = extractSvgLayers(raw);
+    }
+    return map;
+  }, [svgCache]);
+
+  useEffect(() => {
+    setHoveredLayerKey(null);
+    setPickerTarget((cur) => {
+      if (!cur) return null;
+      if (selectedIds.length === 0) return null;
+      if (cur.kind === "layer") return null;
+      return cur;
+    });
+  }, [selectedIds]);
 
   const filteredSidebarFrames = useMemo(() => {
     const q = frameQuery.trim().toLowerCase();
@@ -372,18 +442,13 @@ export const App: React.FC = () => {
       name: `${source.name} copy`,
       x: source.x + source.width + 36,
       y: source.y,
-      surfaceFill:
-        source.surfaceFill.type === "solid"
-          ? { ...source.surfaceFill }
-          : {
-              ...source.surfaceFill,
-              stops: source.surfaceFill.stops.map((s) => ({ ...s })),
-            },
-      markFill: source.markFill
-        ? source.markFill.type === "solid"
-          ? { ...source.markFill }
-          : { ...source.markFill, stops: source.markFill.stops.map((s) => ({ ...s })) }
-        : null,
+      surfaceFill: cloneFill(source.surfaceFill),
+      markFill: source.markFill ? cloneFill(source.markFill) : null,
+      layerFills: source.layerFills
+        ? Object.fromEntries(
+            Object.entries(source.layerFills).map(([k, v]) => [k, cloneFill(v)])
+          )
+        : undefined,
     };
     updateActiveFrames((prev) => [...prev, nextFrame]);
     setSelectedIds([copyId]);
@@ -454,6 +519,11 @@ export const App: React.FC = () => {
           setScale(DEFAULT_SCALE);
           return;
         }
+        if (k === "a" && viewMode === "canvas") {
+          e.preventDefault();
+          setSelectedIds(activeFrames.map((f) => f.id));
+          return;
+        }
       }
 
       if (inInput) return;
@@ -482,12 +552,16 @@ export const App: React.FC = () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [primaryFrame, pickerTarget, startRename, duplicateOrAddFrame, deleteSelectedFrames, handleUndo, handleRedo]);
+  }, [primaryFrame, pickerTarget, viewMode, activeFrames, startRename, duplicateOrAddFrame, deleteSelectedFrames, handleUndo, handleRedo]);
 
   const effectiveTool: ToolMode = spacePressed ? "hand" : tool;
 
   const scaleRef = useRef(scale);
   scaleRef.current = scale;
+  const panRef = useRef(pan);
+  panRef.current = pan;
+  const activeFramesRef = useRef(activeFrames);
+  activeFramesRef.current = activeFrames;
 
   useEffect(() => {
     const el = viewportRef.current;
@@ -544,9 +618,68 @@ export const App: React.FC = () => {
       return;
     }
     if (e.target === viewportRef.current || (e.target as HTMLElement).id === "canvas-world") {
-      if (effectiveTool === "select") {
-        setSelectedIds([]);
-        setPickerTarget(null);
+      if (effectiveTool === "select" && e.button === 0) {
+        const viewportEl = viewportRef.current;
+        if (!viewportEl) return;
+        const rect = viewportEl.getBoundingClientRect();
+        const startX = e.clientX - rect.left;
+        const startY = e.clientY - rect.top;
+        const additive = e.shiftKey || e.metaKey || e.ctrlKey;
+        const initialSelection = [...selectedIds];
+        let didDrag = false;
+
+        const move = (ev: PointerEvent) => {
+          const curX = ev.clientX - rect.left;
+          const curY = ev.clientY - rect.top;
+          if (!didDrag && Math.hypot(curX - startX, curY - startY) < 4) {
+            return;
+          }
+          didDrag = true;
+          setMarquee({ startX, startY, currentX: curX, currentY: curY });
+
+          const minX = Math.min(startX, curX);
+          const maxX = Math.max(startX, curX);
+          const minY = Math.min(startY, curY);
+          const maxY = Math.max(startY, curY);
+
+          const curPan = panRef.current;
+          const curScale = scaleRef.current;
+          const worldLeft = (minX - curPan.x) / curScale;
+          const worldRight = (maxX - curPan.x) / curScale;
+          const worldTop = (minY - curPan.y) / curScale;
+          const worldBottom = (maxY - curPan.y) / curScale;
+
+          const hitIds = activeFramesRef.current
+            .filter(
+              (f) =>
+                f.x + f.width >= worldLeft &&
+                f.x <= worldRight &&
+                f.y + f.height >= worldTop &&
+                f.y <= worldBottom
+            )
+            .map((f) => f.id);
+
+          if (additive) {
+            const combined = Array.from(new Set([...initialSelection, ...hitIds]));
+            setSelectedIds(combined);
+          } else {
+            setSelectedIds(hitIds);
+          }
+        };
+
+        const up = () => {
+          setMarquee(null);
+          if (!didDrag && !additive) {
+            setSelectedIds([]);
+            setPickerTarget(null);
+          }
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+        };
+
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        return;
       }
       startCanvasPan(e);
     }
@@ -724,6 +857,7 @@ export const App: React.FC = () => {
         height: f.height,
         surface_fill: f.surfaceFill,
         mark_fill: f.markFill,
+        ...(hasLayerOverrides(f) ? { layer_fills: f.layerFills } : {}),
       }));
       const selectedCand =
         primaryFrame?.candidateId ?? session.candidates[0]?.id ?? "default";
@@ -766,10 +900,72 @@ export const App: React.FC = () => {
     }
   };
 
-  const primaryDefaultMarkHex = useMemo(
-    () => (primaryFrame ? extractDefaultSvgFill(svgCache[primaryFrame.candidateId]) : "#000000"),
-    [primaryFrame, svgCache]
+  const primaryLayers = useMemo(
+    () => (primaryFrame ? svgLayersByCandidate[primaryFrame.candidateId] ?? [] : []),
+    [primaryFrame, svgLayersByCandidate]
   );
+
+  const primaryCompiledFill = useMemo<FillValue>(
+    () => primaryLayers[0]?.compiledFill ?? DEFAULT_FALLBACK_MARK_FILL,
+    [primaryLayers]
+  );
+
+  const selectionLayout = useMemo(() => {
+    if (selectedFrames.length === 0) return null;
+    const first = selectedFrames[0];
+    const firstW = Math.round(first.width);
+    const firstH = Math.round(first.height);
+    const sharedWidth = selectedFrames.every((f) => Math.round(f.width) === firstW)
+      ? firstW
+      : null;
+    const sharedHeight = selectedFrames.every((f) => Math.round(f.height) === firstH)
+      ? firstH
+      : null;
+    const sharedScalePreset = selectedFrames.every((f) => f.scalePreset === first.scalePreset)
+      ? first.scalePreset
+      : null;
+    const allGridOn = selectedFrames.every((f) => f.showGrid);
+    const allGridOff = selectedFrames.every((f) => !f.showGrid);
+    const gridState: "on" | "off" | "mixed" = allGridOn
+      ? "on"
+      : allGridOff
+        ? "off"
+        : "mixed";
+    return { sharedWidth, sharedHeight, sharedScalePreset, gridState };
+  }, [selectedFrames]);
+
+  const selectionSurfaceSummary = useMemo(() => {
+    if (selectedFrames.length === 0) return null;
+    const first = selectedFrames[0].surfaceFill;
+    const allSame = selectedFrames.every((f) => fillsEqual(f.surfaceFill, first));
+    if (allSame) {
+      return { mixed: false as const, fill: first };
+    }
+    return { mixed: true as const, fills: selectedFrames.map((f) => f.surfaceFill) };
+  }, [selectedFrames]);
+
+  const selectionMarkSummary = useMemo(() => {
+    if (selectedFrames.length === 0) return null;
+    const states = selectedFrames.map((f) =>
+      getFrameEffectiveMarkState(f, svgLayersByCandidate[f.candidateId] ?? [])
+    );
+    const hasOverride = selectedFrames.some(
+      (f) => f.markFill !== null || hasLayerOverrides(f)
+    );
+    const firstUniform = states[0]?.uniform ?? null;
+    const allUniformAndEqual =
+      firstUniform !== null &&
+      states.every((st) => st.uniform !== null && fillsEqual(st.uniform, firstUniform));
+    if (allUniformAndEqual) {
+      return { mixed: false as const, fill: firstUniform, hasOverride };
+    }
+    const allReps = states.flatMap((st) => st.representative);
+    return {
+      mixed: true as const,
+      fills: allReps.length > 0 ? allReps : [DEFAULT_FALLBACK_MARK_FILL],
+      hasOverride,
+    };
+  }, [selectedFrames, svgLayersByCandidate]);
 
   const projectName = useMemo(() => {
     const tokenName = session?.tokens?.name;
@@ -802,11 +998,40 @@ export const App: React.FC = () => {
 
   const exportTargets = selectedFrames.length > 0 ? selectedFrames : activeFrames;
 
-  const updatePrimaryFrame = (patch: Partial<CanvasFrame>, recordUndo = false) => {
+  const updateSelectedFrames = (
+    updater: (frame: CanvasFrame) => CanvasFrame,
+    recordUndo = false
+  ) => {
+    if (selectedIds.length === 0) return;
+    if (recordUndo) pushUndoSnapshot();
+    const idSet = new Set(selectedIds);
+    updateActiveFrames((prev) =>
+      prev.map((f) => (idSet.has(f.id) ? updater(f) : f))
+    );
+  };
+
+  const updatePrimaryLayerFill = (
+    layerKey: string,
+    nextFill: FillValue | null,
+    recordUndo = false
+  ) => {
     if (!primaryFrame) return;
     if (recordUndo) pushUndoSnapshot();
     updateActiveFrames((prev) =>
-      prev.map((f) => (f.id === primaryFrame.id ? { ...f, ...patch } : f))
+      prev.map((f) => {
+        if (f.id !== primaryFrame.id) return f;
+        const nextMap: Record<string, FillValue> = { ...(f.layerFills ?? {}) };
+        if (nextFill === null) {
+          delete nextMap[layerKey];
+        } else {
+          nextMap[layerKey] = nextFill;
+        }
+        return {
+          ...f,
+          markFill: null,
+          layerFills: Object.keys(nextMap).length > 0 ? nextMap : undefined,
+        };
+      })
     );
   };
 
@@ -838,7 +1063,18 @@ export const App: React.FC = () => {
           {activeFrames.map((frame) => {
             const isSelected = selectedIds.includes(frame.id);
             const rawSvg = svgCache[frame.candidateId] ?? "";
-            const styledSvg = renderStyledSvg(rawSvg, frame.markFill, frame.id, null);
+            const frameHighlightKey =
+              isSelected && selectedIds.length === 1 && !frame.markFill
+                ? hoveredLayerKey
+                : null;
+            const styledSvg = renderStyledSvg(
+              rawSvg,
+              frame.markFill,
+              frame.id,
+              null,
+              frame.layerFills,
+              frameHighlightKey
+            );
             const framePins = pins.filter((p) => p.frame_id === frame.id);
             const markBoxSize =
               frame.scalePreset === "fit"
@@ -946,6 +1182,18 @@ export const App: React.FC = () => {
             );
           })}
         </div>
+
+        {marquee && (
+          <div
+            className="marquee-box"
+            style={{
+              left: `${Math.min(marquee.startX, marquee.currentX)}px`,
+              top: `${Math.min(marquee.startY, marquee.currentY)}px`,
+              width: `${Math.abs(marquee.currentX - marquee.startX)}px`,
+              height: `${Math.abs(marquee.currentY - marquee.startY)}px`,
+            }}
+          />
+        )}
       </div>
 
       {/* Bento Preview Mode */}
@@ -966,8 +1214,8 @@ export const App: React.FC = () => {
       {/* Floating Top Bar */}
       <header className="topbar">
         <div className="topbar-group topbar-brand">
-          <img className="brand-logo" src="/assets/logo.svg" alt="Brandspec" />
-          <span className="crumb-strong">Brandspec</span>
+          <img className="brand-logo" src="/assets/logo.svg" alt="BrandSpec" />
+          <span className="crumb-strong">BrandSpec</span>
           <span className="crumb-sep">/</span>
           <span className="crumb-muted" title={session?.dir}>
             {projectName}
@@ -1258,18 +1506,17 @@ export const App: React.FC = () => {
 
           <div className="insp-scroll">
             {inspectorTab === "design" ? (
-              selectedFrames.length > 1 ? (
-                <div className="insp-group" style={{ borderBottom: 0 }}>
-                  <div className="section-kicker">Selection</div>
-                  <div className="empty-hint">
-                    {selectedFrames.length} frames selected. Select a single frame to edit layout
-                    or fills, or export all selected frames together below.
-                  </div>
-                </div>
-              ) : primaryFrame ? (
+              selectedFrames.length > 0 && selectionLayout && selectionSurfaceSummary && selectionMarkSummary ? (
                 <>
                   <div className="insp-group">
-                    <div className="section-kicker">Layout</div>
+                    <div className="section-kicker-row">
+                      <span className="section-kicker">Layout</span>
+                      {selectedFrames.length > 1 && (
+                        <Badge variant="secondary" size="sm" className="h-4 px-1.5 text-[10px] tabular">
+                          {selectedFrames.length} selected
+                        </Badge>
+                      )}
+                    </div>
                     <div className="prop-grid-2">
                       <label className="prop-field">
                         <span className="prop-label">W</span>
@@ -1278,10 +1525,13 @@ export const App: React.FC = () => {
                           className="prop-input tabular"
                           min={80}
                           max={2400}
-                          value={Math.round(primaryFrame.width)}
+                          placeholder="Mixed"
+                          value={selectionLayout.sharedWidth ?? ""}
                           onChange={(e) => {
-                            const val = Math.max(80, Number(e.target.value) || 80);
-                            updatePrimaryFrame({ width: val }, true);
+                            const raw = e.target.value;
+                            if (!raw) return;
+                            const val = Math.max(80, Number(raw) || 80);
+                            updateSelectedFrames((f) => ({ ...f, width: val }), true);
                           }}
                         />
                       </label>
@@ -1292,10 +1542,13 @@ export const App: React.FC = () => {
                           className="prop-input tabular"
                           min={80}
                           max={2400}
-                          value={Math.round(primaryFrame.height)}
+                          placeholder="Mixed"
+                          value={selectionLayout.sharedHeight ?? ""}
                           onChange={(e) => {
-                            const val = Math.max(80, Number(e.target.value) || 80);
-                            updatePrimaryFrame({ height: val }, true);
+                            const raw = e.target.value;
+                            if (!raw) return;
+                            const val = Math.max(80, Number(raw) || 80);
+                            updateSelectedFrames((f) => ({ ...f, height: val }), true);
                           }}
                         />
                       </label>
@@ -1305,10 +1558,14 @@ export const App: React.FC = () => {
                       {(["fit", 96, 48, 24] as ScalePreset[]).map((preset) => (
                         <Button
                           key={String(preset)}
-                          variant={primaryFrame.scalePreset === preset ? "accent" : "secondary"}
+                          variant={
+                            selectionLayout.sharedScalePreset === preset ? "accent" : "secondary"
+                          }
                           size="xs"
                           className="w-full tabular"
-                          onClick={() => updatePrimaryFrame({ scalePreset: preset }, true)}
+                          onClick={() =>
+                            updateSelectedFrames((f) => ({ ...f, scalePreset: preset }), true)
+                          }
                         >
                           {preset === "fit" ? "Fit" : preset}
                         </Button>
@@ -1317,16 +1574,23 @@ export const App: React.FC = () => {
 
                     <button
                       type="button"
-                      className={`toggle-row ${primaryFrame.showGrid ? "is-active" : ""}`}
-                      onClick={() =>
-                        updatePrimaryFrame({ showGrid: !primaryFrame.showGrid }, true)
-                      }
+                      className={`toggle-row ${selectionLayout.gridState === "on" ? "is-active" : ""}`}
+                      onClick={() => {
+                        const nextGrid = selectionLayout.gridState !== "on";
+                        updateSelectedFrames((f) => ({ ...f, showGrid: nextGrid }), true);
+                      }}
                     >
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                         <RiGridLine size={13} />
                         Construction Grid
                       </span>
-                      <span>{primaryFrame.showGrid ? "On" : "Off"}</span>
+                      <span>
+                        {selectionLayout.gridState === "on"
+                          ? "On"
+                          : selectionLayout.gridState === "off"
+                            ? "Off"
+                            : "Mixed"}
+                      </span>
                     </button>
                   </div>
 
@@ -1334,54 +1598,223 @@ export const App: React.FC = () => {
                     <div className="section-kicker">Surface Fill</div>
                     <button
                       type="button"
-                      className="color-row"
+                      className={`color-row ${pickerTarget?.kind === "surface" ? "is-active" : ""}`}
                       onClick={() =>
-                        setPickerTarget((cur) => (cur === "surface" ? null : "surface"))
-                      }
-                    >
-                      <span
-                        className="color-swatch"
-                        style={{ background: fillToCss(primaryFrame.surfaceFill) }}
-                      />
-                      <span className="color-label tabular">
-                        {fillSummaryLabel(primaryFrame.surfaceFill)}
-                      </span>
-                      <span className="color-alpha tabular">
-                        {fillOpacityPercent(primaryFrame.surfaceFill)}%
-                      </span>
-                    </button>
-                  </div>
-
-                  <div className="insp-group" style={{ borderBottom: 0 }}>
-                    <div className="section-kicker">Mark Fill</div>
-                    <button
-                      type="button"
-                      className="color-row"
-                      onClick={() =>
-                        setPickerTarget((cur) => (cur === "mark" ? null : "mark"))
+                        setPickerTarget((cur) =>
+                          cur?.kind === "surface" ? null : { kind: "surface" }
+                        )
                       }
                     >
                       <span
                         className="color-swatch"
                         style={{
-                          background: primaryFrame.markFill
-                            ? fillToCss(primaryFrame.markFill)
-                            : primaryDefaultMarkHex,
+                          background: selectionSurfaceSummary.mixed
+                            ? mixedSwatchCss(selectionSurfaceSummary.fills)
+                            : fillToCss(selectionSurfaceSummary.fill),
                         }}
                       />
-                      <span className="color-label tabular">
-                        {fillSummaryLabel(primaryFrame.markFill, primaryDefaultMarkHex)}
+                      <span
+                        className={`color-label tabular ${
+                          selectionSurfaceSummary.mixed ? "is-mixed" : ""
+                        }`}
+                      >
+                        {selectionSurfaceSummary.mixed
+                          ? "Mixed"
+                          : fillSummaryLabel(selectionSurfaceSummary.fill)}
                       </span>
-                      <span className="color-alpha tabular">
-                        {fillOpacityPercent(primaryFrame.markFill)}%
-                      </span>
+                      {!selectionSurfaceSummary.mixed && (
+                        <span className="color-alpha tabular">
+                          {fillOpacityPercent(selectionSurfaceSummary.fill)}%
+                        </span>
+                      )}
                     </button>
+                  </div>
+
+                  <div className="insp-group" style={{ borderBottom: 0 }}>
+                    {selectedFrames.length === 1 && primaryFrame && primaryLayers.length > 1 ? (
+                      <>
+                        <div className="section-kicker-row">
+                          <span className="section-kicker">
+                            Mark Fills ({primaryLayers.length})
+                          </span>
+                          <div className="section-action-group">
+                            {primaryFrame.markFill ? (
+                              <button
+                                type="button"
+                                className="section-action-btn"
+                                title="Clear unified override and return to per-layer fills"
+                                onClick={() => {
+                                  updateSelectedFrames((f) => ({ ...f, markFill: null }), true);
+                                  setPickerTarget(null);
+                                }}
+                              >
+                                Per layer
+                              </button>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  className="section-action-btn"
+                                  title="Apply a single fill across all layers"
+                                  onClick={() => setPickerTarget({ kind: "mark" })}
+                                >
+                                  Override all
+                                </button>
+                                {hasLayerOverrides(primaryFrame) && (
+                                  <button
+                                    type="button"
+                                    className="section-action-btn"
+                                    title="Reset all layer fills to compiled defaults"
+                                    onClick={() => {
+                                      updateSelectedFrames(
+                                        (f) => ({ ...f, layerFills: undefined }),
+                                        true
+                                      );
+                                      setPickerTarget(null);
+                                    }}
+                                  >
+                                    Reset
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {primaryFrame.markFill ? (
+                          <>
+                            <button
+                              type="button"
+                              className={`color-row ${pickerTarget?.kind === "mark" ? "is-active" : ""}`}
+                              onClick={() =>
+                                setPickerTarget((cur) =>
+                                  cur?.kind === "mark" ? null : { kind: "mark" }
+                                )
+                              }
+                            >
+                              <span
+                                className="color-swatch"
+                                style={{ background: fillToCss(primaryFrame.markFill) }}
+                              />
+                              <span className="color-label tabular">
+                                {fillSummaryLabel(primaryFrame.markFill)}
+                              </span>
+                              <span className="color-alpha tabular">
+                                {fillOpacityPercent(primaryFrame.markFill)}%
+                              </span>
+                            </button>
+                            <div className="empty-hint" style={{ padding: "2px 2px 0" }}>
+                              Unified override active. Click Per layer to edit elements individually.
+                            </div>
+                          </>
+                        ) : (
+                          <div className="layer-color-list">
+                            {primaryLayers.map((layer) => {
+                              const effectiveFill =
+                                primaryFrame.layerFills?.[layer.key] ?? layer.compiledFill;
+                              const isOverridden = Boolean(primaryFrame.layerFills?.[layer.key]);
+                              const isEditing =
+                                pickerTarget?.kind === "layer" &&
+                                pickerTarget.layerKey === layer.key;
+                              return (
+                                <button
+                                  key={layer.key}
+                                  type="button"
+                                  className={`color-row layer-color-row ${isEditing ? "is-active" : ""}`}
+                                  onMouseEnter={() => setHoveredLayerKey(layer.key)}
+                                  onMouseLeave={() =>
+                                    setHoveredLayerKey((cur) => (cur === layer.key ? null : cur))
+                                  }
+                                  onClick={() =>
+                                    setPickerTarget((cur) =>
+                                      cur?.kind === "layer" && cur.layerKey === layer.key
+                                        ? null
+                                        : { kind: "layer", layerKey: layer.key, label: layer.label }
+                                    )
+                                  }
+                                >
+                                  <span
+                                    className="color-swatch"
+                                    style={{ background: fillToCss(effectiveFill) }}
+                                  />
+                                  <span className="color-label">{layer.label}</span>
+                                  <span className="layer-color-meta tabular">
+                                    {fillSummaryLabel(effectiveFill)}
+                                  </span>
+                                  {isOverridden && (
+                                    <span
+                                      className="layer-override-dot"
+                                      title="Overridden from compiled fill"
+                                    />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <div className="section-kicker-row">
+                          <span className="section-kicker">Mark Fill</span>
+                          {selectionMarkSummary.hasOverride && (
+                            <button
+                              type="button"
+                              className="section-action-btn"
+                              title="Reset selected mark fill overrides to compiled defaults"
+                              onClick={() => {
+                                updateSelectedFrames(
+                                  (f) => ({ ...f, markFill: null, layerFills: undefined }),
+                                  true
+                                );
+                                setPickerTarget(null);
+                              }}
+                            >
+                              Reset
+                            </button>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className={`color-row ${pickerTarget?.kind === "mark" ? "is-active" : ""}`}
+                          onClick={() =>
+                            setPickerTarget((cur) =>
+                              cur?.kind === "mark" ? null : { kind: "mark" }
+                            )
+                          }
+                        >
+                          <span
+                            className="color-swatch"
+                            style={{
+                              background: selectionMarkSummary.mixed
+                                ? mixedSwatchCss(selectionMarkSummary.fills)
+                                : fillToCss(selectionMarkSummary.fill),
+                            }}
+                          />
+                          <span
+                            className={`color-label tabular ${
+                              selectionMarkSummary.mixed ? "is-mixed" : ""
+                            }`}
+                          >
+                            {selectionMarkSummary.mixed
+                              ? "Mixed"
+                              : fillSummaryLabel(selectionMarkSummary.fill)}
+                          </span>
+                          {!selectionMarkSummary.mixed && (
+                            <span className="color-alpha tabular">
+                              {fillOpacityPercent(selectionMarkSummary.fill)}%
+                            </span>
+                          )}
+                        </button>
+                      </>
+                    )}
                   </div>
                 </>
               ) : (
                 <div className="insp-group" style={{ borderBottom: 0 }}>
                   <div className="empty-hint">
-                    Select a frame on the canvas to inspect layout, surface, and mark fill.
+                    Select one or more frames on the canvas to inspect layout, surface, and mark
+                    fills.
                   </div>
                 </div>
               )
@@ -1543,31 +1976,77 @@ export const App: React.FC = () => {
       )}
 
       {/* Floating Color & Gradient Picker Popover */}
-      {viewMode === "canvas" && pickerTarget && primaryFrame && selectedFrames.length === 1 && (
-        <ColorPickerPopover
-          title={pickerTarget === "surface" ? "Surface Fill" : "Mark Fill"}
-          value={
-            pickerTarget === "surface"
-              ? primaryFrame.surfaceFill
-              : primaryFrame.markFill ?? {
-                  type: "solid",
-                  color: primaryDefaultMarkHex,
-                  opacity: 1,
-                }
+      {viewMode === "canvas" &&
+        pickerTarget &&
+        selectedFrames.length > 0 &&
+        selectionSurfaceSummary &&
+        selectionMarkSummary && (() => {
+          const isMulti = selectedFrames.length > 1;
+          let title = "Mark Fill";
+          let value: FillValue = primaryCompiledFill;
+          let allowReset = false;
+          let resetTitle = "Reset to compiled fill";
+
+          if (pickerTarget.kind === "surface") {
+            title = isMulti ? `Surface Fill (${selectedFrames.length})` : "Surface Fill";
+            value = selectionSurfaceSummary.mixed
+              ? selectedFrames[0].surfaceFill
+              : selectionSurfaceSummary.fill;
+          } else if (pickerTarget.kind === "layer" && primaryFrame) {
+            title = pickerTarget.label;
+            const layerInfo = primaryLayers.find((l) => l.key === pickerTarget.layerKey);
+            value =
+              primaryFrame.layerFills?.[pickerTarget.layerKey] ??
+              layerInfo?.compiledFill ??
+              DEFAULT_FALLBACK_MARK_FILL;
+            allowReset = Boolean(primaryFrame.layerFills?.[pickerTarget.layerKey]);
+            resetTitle = `Reset ${pickerTarget.label} to compiled fill`;
+          } else {
+            title = isMulti
+              ? `Mark Fill (${selectedFrames.length})`
+              : primaryLayers.length > 1
+                ? "Mark Fill (All Layers)"
+                : "Mark Fill";
+            value = selectionMarkSummary.mixed
+              ? selectionMarkSummary.fills[0] ?? DEFAULT_FALLBACK_MARK_FILL
+              : selectionMarkSummary.fill;
+            allowReset = selectionMarkSummary.hasOverride;
           }
-          allowReset={pickerTarget === "mark" && primaryFrame.markFill !== null}
-          onReset={() => updatePrimaryFrame({ markFill: null }, true)}
-          onBeforeChange={pushUndoSnapshot}
-          onChange={(next) => {
-            if (pickerTarget === "surface") {
-              updatePrimaryFrame({ surfaceFill: next });
-            } else {
-              updatePrimaryFrame({ markFill: next });
-            }
-          }}
-          onClose={() => setPickerTarget(null)}
-        />
-      )}
+
+          return (
+            <ColorPickerPopover
+              title={title}
+              value={value}
+              allowReset={allowReset}
+              resetTitle={resetTitle}
+              onReset={() => {
+                if (pickerTarget.kind === "layer") {
+                  updatePrimaryLayerFill(pickerTarget.layerKey, null, true);
+                } else if (pickerTarget.kind === "mark") {
+                  updateSelectedFrames(
+                    (f) => ({ ...f, markFill: null, layerFills: undefined }),
+                    true
+                  );
+                }
+              }}
+              onBeforeChange={pushUndoSnapshot}
+              onChange={(next) => {
+                if (pickerTarget.kind === "surface") {
+                  updateSelectedFrames((f) => ({ ...f, surfaceFill: cloneFill(next) }));
+                } else if (pickerTarget.kind === "layer") {
+                  updatePrimaryLayerFill(pickerTarget.layerKey, cloneFill(next));
+                } else {
+                  updateSelectedFrames((f) => ({
+                    ...f,
+                    markFill: cloneFill(next),
+                    layerFills: undefined,
+                  }));
+                }
+              }}
+              onClose={() => setPickerTarget(null)}
+            />
+          );
+        })()}
 
       {/* Bottom Floating Undo/Redo + Zoom Pill */}
       {viewMode === "canvas" && (

@@ -5,6 +5,8 @@ export interface GradientStop {
   opacity: number;
 }
 
+export type GradientKind = "linear" | "radial";
+
 export type FillValue =
   | {
       type: "solid";
@@ -13,9 +15,17 @@ export type FillValue =
     }
   | {
       type: "gradient";
+      gradientType?: GradientKind;
       angle: number;
       stops: GradientStop[];
     };
+
+export interface SvgLayerInfo {
+  key: string;
+  index: number;
+  label: string;
+  compiledFill: FillValue;
+}
 
 export interface CandidateMeta {
   kind?: string;
@@ -81,6 +91,7 @@ export interface FrameOverride {
   height: number;
   surface_fill: FillValue;
   mark_fill: FillValue | null;
+  layer_fills?: Record<string, FillValue>;
 }
 
 export interface ReviewRecord {
@@ -116,6 +127,7 @@ export interface CanvasFrame {
   showGrid: boolean;
   surfaceFill: FillValue;
   markFill: FillValue | null;
+  layerFills?: Record<string, FillValue>;
 }
 
 export type BentoSpan = "1x1" | "2x1" | "1x2" | "2x2";

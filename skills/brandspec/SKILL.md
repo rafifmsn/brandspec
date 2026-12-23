@@ -21,7 +21,8 @@ Pick the lightest path that fits the request:
    brandspec batch candidates.json --out-dir out/candidates
    ```
    Open **one** image (`out/candidates/contact_sheet.png`), which shows positive, dark-inverted, and 24px previews plus PASS/WARN metrics for every candidate side by side.
-   Refine the winning spec with `brandspec build` (or `brandspec build -` from stdin) and copy the final `logo.svg` into the project.
+   Never present a candidate to the user or open Studio while `metrics.json` reports `passed: false`, `tiny_island_count > 0`, or visual slivers/clipping on `sheet.png`; adjust geometry or `halo` overlap and rebuild until clean.
+   Refine the winning spec with `brandspec build --strict` (or `brandspec build - --strict` from stdin) and copy the final `logo.svg` into the project.
    Do not launch Studio or write a `brand.json` manifest unless the user asks for interactive curation or a full export bundle.
 
 2. **Studio Path (opt-in for 5+ candidates, multi-round human curation, or full kits):**
@@ -68,7 +69,7 @@ Prefer `brandspec` if it is on `PATH`; otherwise run `uvx brandspec ...` (or `.v
 
 ```bash
 brandspec batch candidates.json --out-dir out/batch
-brandspec build spec.json --out-dir out/mark       # or '-' for stdin
+brandspec build spec.json --out-dir out/mark --strict  # or '-' for stdin
 brandspec check spec.json                          # validate + metrics only
 brandspec audit path/to/any.svg --symmetry rotate_3
 brandspec sweep spec.json --set layers.1.halo=0.34,0.4,0.46 --out-dir out/sweep
@@ -149,7 +150,7 @@ Run `brandspec schema <engine>` to inspect the full JSON Schema for any engine.
   - `halftone_grid`: `center`, `cols`, `rows`, `pitch`, `shape`, `min_size`, `max_size`, `field`, `mask`.
 - **Layers (`layers[]`):** `id` (unique; first layer must use `op: "unite"`), `op` (`"unite"`, `"subtract"`, `"intersect"`, `"xor"`), `halo`, `halo_join`, `halo_cap`, `halo_miter_limit`, `halo_targets`, `offset` (`>0` expand, `<0` inset), `transform` (`translate`, `rotate_deg`, `scale_x`, `scale_y`, `skew_x_deg`, `skew_y_deg`, `pivot`), `fill` (optional per-layer color/gradient), `shapes`, `clip_to`, `symmetry`.
 - **Symmetry (`symmetry.type`):** `"none"`, `"mirror_x"`, `"mirror_y"`, `"mirror_xy"`, `"rotate"` (`count`, `step_deg`, `scale_step`), `"glide_x"`, plus optional `center` pivot in grid coords.
-- **Post-process (`post`):** `canvas_size`, `padding` (pixels, `< 45%` of `canvas_size`), `optical_center`, `invert`, `precision`, `corner_radius`, `fill`.
+- **Post-process (`post`):** `canvas_size`, `padding` (pixels, `< 45%` of `canvas_size`), `optical_center`, `invert`, `precision`, `corner_radius`, `fill`, `prune_slivers` (default `true`, drops microscopic boolean-carve dust specks).
 
 ## Logotypes and Lockups
 

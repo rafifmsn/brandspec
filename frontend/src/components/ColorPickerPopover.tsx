@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { RiCloseLine, RiDeleteBinLine, RiResetLeftLine } from "./RemixIcons";
 import { Button, Card, TabsList, TabsTrigger } from "./starwind";
-import type { FillValue, GradientStop } from "../types";
+import type { FillValue, GradientKind, GradientStop } from "../types";
 import {
   clamp,
   fillToCss,
@@ -19,6 +19,7 @@ interface ColorPickerPopoverProps {
   title: string;
   value: FillValue;
   allowReset?: boolean;
+  resetTitle?: string;
   onReset?: () => void;
   onBeforeChange?: () => void;
   onChange: (next: FillValue) => void;
@@ -29,6 +30,7 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
   title,
   value,
   allowReset,
+  resetTitle = "Reset to compiled fill",
   onReset,
   onBeforeChange,
   onChange,
@@ -45,8 +47,8 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
 
   const activeStop: GradientStop | null = useMemo(() => {
     if (value.type !== "gradient") return null;
-    if (!selectedStopId) return null;
-    return value.stops.find((s) => s.id === selectedStopId) ?? null;
+    if (!selectedStopId) return value.stops[0] ?? null;
+    return value.stops.find((s) => s.id === selectedStopId) ?? value.stops[0] ?? null;
   }, [value, selectedStopId]);
 
   const currentColor =
@@ -68,9 +70,12 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
   }, [currentColor]);
 
   useEffect(() => {
-    if (value.type === "gradient" && selectedStopId) {
-      const exists = value.stops.some((s) => s.id === selectedStopId);
-      if (!exists) setSelectedStopId(value.stops[0]?.id ?? null);
+    if (value.type === "gradient") {
+      if (!selectedStopId || !value.stops.some((s) => s.id === selectedStopId)) {
+        setSelectedStopId(value.stops[0]?.id ?? null);
+      }
+    } else if (selectedStopId !== null) {
+      setSelectedStopId(null);
     }
   }, [value, selectedStopId]);
 
@@ -113,12 +118,19 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
       onChange({ type: "solid", color: currentColor, opacity: currentOpacity });
       setSelectedStopId(null);
     } else {
-      const grad = makeDefaultGradient(currentColor);
+      const grad = makeDefaultGradient(currentColor, "linear");
       onChange(grad);
       if (grad.type === "gradient") {
         setSelectedStopId(grad.stops[0]?.id ?? null);
       }
     }
+  };
+
+  const switchGradientKind = (gradientType: GradientKind) => {
+    if (value.type !== "gradient") return;
+    if ((value.gradientType ?? "linear") === gradientType) return;
+    onBeforeChange?.();
+    onChange({ ...value, gradientType });
   };
 
   const canDeleteStop =
@@ -249,8 +261,11 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
 
   const gradientBarCss = useMemo(() => {
     if (value.type !== "gradient") return "";
-    return fillToCss({ ...value, angle: 90 });
+    return fillToCss({ ...value, gradientType: "linear", angle: 90 });
   }, [value]);
+
+  const gradientKind: GradientKind =
+    value.type === "gradient" ? (value.gradientType ?? "linear") : "linear";
 
   return (
     <Card
@@ -274,7 +289,7 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
             <Button
               variant="ghost"
               size="icon-xs"
-              title="Reset to compiled fill"
+              title={resetTitle}
               onClick={onReset}
             >
               <RiResetLeftLine size={13} />
@@ -305,6 +320,23 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
 
       {value.type === "gradient" && (
         <div className="gradient-controls">
+          <TabsList variant="segmented" className="grid-cols-2">
+            <TabsTrigger
+              variant="segmented"
+              active={gradientKind === "linear"}
+              onClick={() => switchGradientKind("linear")}
+            >
+              Linear
+            </TabsTrigger>
+            <TabsTrigger
+              variant="segmented"
+              active={gradientKind === "radial"}
+              onClick={() => switchGradientKind("radial")}
+            >
+              Radial
+            </TabsTrigger>
+          </TabsList>
+
           <div
             ref={barRef}
             className="gradient-bar"
@@ -335,23 +367,26 @@ export const ColorPickerPopover: React.FC<ColorPickerPopoverProps> = ({
             })}
           </div>
 
-          <div className="gradient-meta-row">
-            <label className="prop-field compact">
-              <span className="prop-label">Angle</span>
-              <input
-                type="number"
-                className="prop-input tabular"
-                min={0}
-                max={360}
-                value={Math.round(value.angle)}
-                onChange={(e) => {
-                  const deg = Number(e.target.value);
-                  if (!Number.isNaN(deg)) {
-                    onChange({ ...value, angle: ((deg % 360) + 360) % 360 });
-                  }
-                }}
-              />
-            </label>
+          <div className={gradientKind === "linear" ? "gradient-meta-row" : "gradient-meta-single"}>
+            {gradientKind === "linear" && (
+              <label className="prop-field compact">
+                <span className="prop-label">Angle</span>
+                <input
+                  type="number"
+                  className="prop-input tabular"
+                  min={0}
+                  max={360}
+                  value={Math.round(value.angle)}
+                  onChange={(e) => {
+                    const deg = Number(e.target.value);
+                    if (!Number.isNaN(deg)) {
+                      onBeforeChange?.();
+                      onChange({ ...value, angle: ((deg % 360) + 360) % 360 });
+                    }
+                  }}
+                />
+              </label>
+            )}
             <Button
               variant="outline"
               size="xs"

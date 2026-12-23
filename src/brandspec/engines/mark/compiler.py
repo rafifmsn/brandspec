@@ -19,6 +19,7 @@ from ...core.paths import (
     dilate_path,
     offset_path,
     path_to_svg_d,
+    prune_boolean_slivers,
     render_multi_path_svg_doc,
     render_svg_doc,
     round_path_corners,
@@ -124,10 +125,15 @@ def compile_layer_parts(
     grid: GridSpec,
     unit: float,
     symmetry: SymmetrySpec | None = None,
+    prune_slivers: bool = True,
 ) -> tuple[pathops.Path, dict[str, pathops.Path], dict[str, FillSpec | None]]:
     """Compile boolean layers preserving individual named parts and optional per-layer fills."""
     parts: dict[str, pathops.Path] = {}
     fills: dict[str, FillSpec | None] = {}
+
+    def _carve(before: pathops.Path, op_result: pathops.Path) -> pathops.Path:
+        return prune_boolean_slivers(op_result, before) if prune_slivers else op_result
+
     for layer in layers:
         layer_path = _compile_layer(layer, grid, unit)
         if not parts:
@@ -150,7 +156,11 @@ def compile_layer_parts(
                         raise ValueError(
                             f"Unknown halo_target '{tid}' in layer '{layer.id}'"
                         )
-                    parts[tid] = pathops.op(parts[tid], carve, pathops.PathOp.DIFFERENCE)
+                    prev_part = parts[tid]
+                    parts[tid] = _carve(
+                        prev_part,
+                        pathops.op(prev_part, carve, pathops.PathOp.DIFFERENCE),
+                    )
             parts[layer.id] = layer_path
             fills[layer.id] = layer.fill
         elif layer.op == "subtract":
@@ -171,15 +181,30 @@ def compile_layer_parts(
                     raise ValueError(
                         f"Unknown halo_target '{tid}' in layer '{layer.id}'"
                     )
-                parts[tid] = pathops.op(parts[tid], target, pathops.PathOp.DIFFERENCE)
+                prev_part = parts[tid]
+                parts[tid] = _carve(
+                    prev_part,
+                    pathops.op(prev_part, target, pathops.PathOp.DIFFERENCE),
+                )
         elif layer.op == "intersect":
             for tid in list(parts.keys()):
-                parts[tid] = pathops.op(parts[tid], layer_path, pathops.PathOp.INTERSECTION)
+                prev_part = parts[tid]
+                parts[tid] = _carve(
+                    prev_part,
+                    pathops.op(prev_part, layer_path, pathops.PathOp.INTERSECTION),
+                )
         elif layer.op == "xor":
             merged_before = _merge_parts(parts)
             for tid in list(parts.keys()):
-                parts[tid] = pathops.op(parts[tid], layer_path, pathops.PathOp.DIFFERENCE)
-            parts[layer.id] = pathops.op(layer_path, merged_before, pathops.PathOp.DIFFERENCE)
+                prev_part = parts[tid]
+                parts[tid] = _carve(
+                    prev_part,
+                    pathops.op(prev_part, layer_path, pathops.PathOp.DIFFERENCE),
+                )
+            parts[layer.id] = _carve(
+                layer_path,
+                pathops.op(layer_path, merged_before, pathops.PathOp.DIFFERENCE),
+            )
             fills[layer.id] = layer.fill
 
     if symmetry is not None and symmetry.type != "none":
@@ -199,9 +224,12 @@ def compile_layers(
     grid: GridSpec,
     unit: float,
     symmetry: SymmetrySpec | None = None,
+    prune_slivers: bool = True,
 ) -> pathops.Path:
     """Compile boolean layers on a grid into a simplified design-space path."""
-    acc, _, _ = compile_layer_parts(layers, grid, unit, symmetry)
+    acc, _, _ = compile_layer_parts(
+        layers, grid, unit, symmetry, prune_slivers=prune_slivers
+    )
     return acc
 
 
@@ -224,7 +252,13 @@ def _compute_optical_nudge(svg_d: str, canvas_size: int, max_nudge: float) -> tu
 
 def compile_mark_design_path(spec: MarkSpec) -> pathops.Path:
     """Compile a MarkSpec into its un-normalized centered design-space path."""
-    acc = compile_layers(spec.layers, spec.grid, spec.unit, spec.symmetry)
+    acc = compile_layers(
+        spec.layers,
+        spec.grid,
+        spec.unit,
+        spec.symmetry,
+        prune_slivers=spec.post.prune_slivers,
+    )
 
     if spec.post.corner_radius > 1e-6:
         acc = round_path_corners(acc, spec.post.corner_radius * spec.unit)
@@ -251,7 +285,13 @@ def compile_spec(spec: MarkSpec) -> CompiledMark:
     """Compile a validated MarkSpec into normalized vector paths and SVGs."""
     has_layer_fills = any(layer.fill is not None for layer in spec.layers) and not spec.post.invert
     if has_layer_fills:
-        acc, parts, fills = compile_layer_parts(spec.layers, spec.grid, spec.unit, spec.symmetry)
+        acc, parts, fills = compile_layer_parts(
+            spec.layers,
+            spec.grid,
+            spec.unit,
+            spec.symmetry,
+            prune_slivers=spec.post.prune_slivers,
+        )
         if spec.post.corner_radius > 1e-6:
             acc = round_path_corners(acc, spec.post.corner_radius * spec.unit)
             for tid in list(parts.keys()):

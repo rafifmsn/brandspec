@@ -1,4 +1,4 @@
-import type { FillValue, GradientStop } from "../types";
+import type { FillValue, GradientKind, GradientStop } from "../types";
 
 export function clamp(val: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, val));
@@ -95,6 +95,52 @@ export function sortStops(stops: GradientStop[]): GradientStop[] {
   return [...stops].sort((a, b) => a.offset - b.offset);
 }
 
+export function cloneFill(fill: FillValue): FillValue {
+  if (fill.type === "solid") {
+    return { ...fill };
+  }
+  return {
+    ...fill,
+    stops: fill.stops.map((s) => ({ ...s })),
+  };
+}
+
+export function fillsEqual(a: FillValue | null, b: FillValue | null): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.type !== b.type) return false;
+  if (a.type === "solid" && b.type === "solid") {
+    return (
+      normalizeHex(a.color) === normalizeHex(b.color) &&
+      Math.round(clamp(a.opacity, 0, 1) * 1000) === Math.round(clamp(b.opacity, 0, 1) * 1000)
+    );
+  }
+  if (a.type === "gradient" && b.type === "gradient") {
+    const kindA: GradientKind = a.gradientType ?? "linear";
+    const kindB: GradientKind = b.gradientType ?? "linear";
+    if (kindA !== kindB) return false;
+    if (kindA === "linear") {
+      const angA = ((Math.round(a.angle) % 360) + 360) % 360;
+      const angB = ((Math.round(b.angle) % 360) + 360) % 360;
+      if (angA !== angB) return false;
+    }
+    const sa = sortStops(a.stops);
+    const sb = sortStops(b.stops);
+    if (sa.length !== sb.length) return false;
+    for (let i = 0; i < sa.length; i++) {
+      if (
+        Math.round(sa[i].offset * 1000) !== Math.round(sb[i].offset * 1000) ||
+        normalizeHex(sa[i].color) !== normalizeHex(sb[i].color) ||
+        Math.round(clamp(sa[i].opacity, 0, 1) * 1000) !==
+          Math.round(clamp(sb[i].opacity, 0, 1) * 1000)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+  return false;
+}
+
 export function fillToCss(fill: FillValue): string {
   if (fill.type === "solid") {
     return hexWithOpacity(fill.color, fill.opacity);
@@ -103,13 +149,44 @@ export function fillToCss(fill: FillValue): string {
   const stopStr = ordered
     .map((s) => `${hexWithOpacity(s.color, s.opacity)} ${Math.round(s.offset * 100)}%`)
     .join(", ");
+  if (fill.gradientType === "radial") {
+    return `radial-gradient(circle, ${stopStr})`;
+  }
   return `linear-gradient(${Math.round(fill.angle)}deg, ${stopStr})`;
+}
+
+export function mixedSwatchCss(fills: FillValue[]): string {
+  const swatches: string[] = [];
+  for (const f of fills) {
+    const c =
+      f.type === "solid"
+        ? hexWithOpacity(f.color, f.opacity)
+        : f.stops[0]
+          ? hexWithOpacity(f.stops[0].color, f.stops[0].opacity)
+          : "#3b82f6";
+    if (!swatches.includes(c)) swatches.push(c);
+    if (swatches.length >= 4) break;
+  }
+  if (swatches.length === 0) {
+    return "conic-gradient(#3b82f6 0deg 90deg, #a855f7 90deg 180deg, #f59e0b 180deg 270deg, #10b981 270deg 360deg)";
+  }
+  if (swatches.length === 1) {
+    return `linear-gradient(135deg, ${swatches[0]} 0% 50%, #52525b 50% 100%)`;
+  }
+  const step = 360 / swatches.length;
+  const stops = swatches
+    .map((c, idx) => `${c} ${Math.round(idx * step)}deg ${Math.round((idx + 1) * step)}deg`)
+    .join(", ");
+  return `conic-gradient(${stops})`;
 }
 
 export function fillSummaryLabel(fill: FillValue | null, fallbackLabel = "Compiled"): string {
   if (!fill) return fallbackLabel;
   if (fill.type === "solid") {
     return normalizeHex(fill.color).toUpperCase();
+  }
+  if (fill.gradientType === "radial") {
+    return `Radial (${fill.stops.length})`;
   }
   return `Gradient (${fill.stops.length})`;
 }
@@ -153,9 +230,10 @@ export function interpolateGradientColor(stops: GradientStop[], offset: number):
   return { color: "#3b82f6", opacity: 1 };
 }
 
-export function makeDefaultGradient(seedHex = "#3b82f6"): FillValue {
+export function makeDefaultGradient(seedHex = "#3b82f6", gradientType: GradientKind = "linear"): FillValue {
   return {
     type: "gradient",
+    gradientType,
     angle: 135,
     stops: [
       { id: "s1", offset: 0, color: normalizeHex(seedHex), opacity: 1 },
