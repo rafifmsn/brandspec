@@ -72,7 +72,7 @@ def test_session_discovers_single_and_multi_candidate_dirs(tmp_path: Path) -> No
 
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5) as resp:
             html_text = resp.read().decode("utf-8")
-        assert "<title>Brandspec</title>" in html_text
+        assert "<title>BrandSpec</title>" in html_text
         assert 'id="root"' in html_text
         assert "/assets/studio.js" in html_text
         assert "/assets/studio.css" in html_text
@@ -83,6 +83,8 @@ def test_session_discovers_single_and_multi_candidate_dirs(tmp_path: Path) -> No
         assert "tabular-nums" in css_text
         assert "display:none!important" in css_text or "display: none !important" in css_text
         assert ".wait-closed-layer" in css_text
+        assert ".marquee-box" in css_text
+        assert ".layer-color-row" in css_text
 
         assert session["awaiting_agent"] is False
         assert session["wait_mode"] is False
@@ -161,6 +163,17 @@ def test_post_review_writes_json_and_unblocks_wait(tmp_path: Path) -> None:
                             "height": 340,
                             "surface_fill": {"type": "solid", "color": "#111318", "opacity": 1},
                             "mark_fill": None,
+                            "layer_fills": {
+                                "front": {
+                                    "type": "gradient",
+                                    "gradientType": "radial",
+                                    "angle": 0,
+                                    "stops": [
+                                        {"id": "s1", "offset": 0, "color": "#38bdf8", "opacity": 1},
+                                        {"id": "s2", "offset": 1, "color": "#6366f1", "opacity": 1},
+                                    ],
+                                }
+                            },
                         }
                     ],
                 },
@@ -188,6 +201,7 @@ def test_post_review_writes_json_and_unblocks_wait(tmp_path: Path) -> None:
     assert "summary" not in review_v1
     assert review_v1["pins"][0]["x_grid"] == -1.5
     assert review_v1["frame_overrides"][0]["name"] == "Mark 01"
+    assert review_v1["frame_overrides"][0]["layer_fills"]["front"]["gradientType"] == "radial"
     assert "wait_mode" not in review_v1
 
     def submit_round_two(url: str, _state) -> None:

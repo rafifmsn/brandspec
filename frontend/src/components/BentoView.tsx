@@ -167,7 +167,13 @@ export const BentoView: React.FC<BentoViewProps> = ({
           {visibleItems.map((item) => {
             const frame = framesById[item.frameId];
             const rawSvg = svgByCandidate[frame.candidateId] ?? "";
-            const styledSvg = renderStyledSvg(rawSvg, frame.markFill, `bento-${frame.id}`, null);
+            const styledSvg = renderStyledSvg(
+              rawSvg,
+              frame.markFill,
+              `bento-${frame.id}`,
+              null,
+              frame.layerFills
+            );
             return (
               <div
                 key={item.frameId}

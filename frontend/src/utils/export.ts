@@ -52,16 +52,21 @@ function fillCanvasRect(
     ctx.fillRect(x, y, w, h);
     return;
   }
-  const rad = ((fill.angle - 90) * Math.PI) / 180;
   const cx = x + w / 2;
   const cy = y + h / 2;
-  const r = Math.hypot(w, h) / 2;
-  const grad = ctx.createLinearGradient(
-    cx - Math.cos(rad) * r,
-    cy - Math.sin(rad) * r,
-    cx + Math.cos(rad) * r,
-    cy + Math.sin(rad) * r
-  );
+  let grad: CanvasGradient;
+  if (fill.gradientType === "radial") {
+    grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) / 2);
+  } else {
+    const rad = ((fill.angle - 90) * Math.PI) / 180;
+    const r = Math.hypot(w, h) / 2;
+    grad = ctx.createLinearGradient(
+      cx - Math.cos(rad) * r,
+      cy - Math.sin(rad) * r,
+      cx + Math.cos(rad) * r,
+      cy + Math.sin(rad) * r
+    );
+  }
   for (const s of sortStops(fill.stops)) {
     grad.addColorStop(s.offset, fillToCss({ type: "solid", color: s.color, opacity: s.opacity }));
   }
@@ -95,7 +100,7 @@ export async function renderFrameToPngBlob(
 
   fillCanvasRect(ctx, frame, 0, 0, width, height);
 
-  const styledSvg = renderStyledSvg(rawSvg, frame.markFill, `exp-${frame.id}`, null);
+  const styledSvg = renderStyledSvg(rawSvg, frame.markFill, `exp-${frame.id}`, null, frame.layerFills);
   const img = await loadSvgImage(styledSvg);
 
   const pad = Math.min(width, height) * 0.1;
@@ -117,7 +122,7 @@ export async function renderFrameToPngBlob(
 }
 
 export function exportFrameSvg(frame: CanvasFrame, rawSvg: string): void {
-  const svg = renderStyledSvg(rawSvg, frame.markFill, `svg-${frame.id}`, frame.surfaceFill);
+  const svg = renderStyledSvg(rawSvg, frame.markFill, `svg-${frame.id}`, frame.surfaceFill, frame.layerFills);
   const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   triggerDownload(blob, `${safeFilename(frame.name)}.svg`);
 }
@@ -143,7 +148,13 @@ export async function exportFramesZip(
     used.set(base, count + 1);
     const stem = count === 0 ? base : `${base}-${count + 1}`;
 
-    const styledSvg = renderStyledSvg(rawSvg, frame.markFill, `zip-${frame.id}`, frame.surfaceFill);
+    const styledSvg = renderStyledSvg(
+      rawSvg,
+      frame.markFill,
+      `zip-${frame.id}`,
+      frame.surfaceFill,
+      frame.layerFills
+    );
     zip.file(`${stem}.svg`, styledSvg);
     const pngBlob = await renderFrameToPngBlob(frame, rawSvg, 2);
     zip.file(`${stem}.png`, pngBlob);
@@ -219,7 +230,7 @@ export async function exportBentoPng(
     fillCanvasRect(ctx, frame, x, y, w, h);
 
     if (rawSvg) {
-      const styled = renderStyledSvg(rawSvg, frame.markFill, `bento-${frame.id}`, null);
+      const styled = renderStyledSvg(rawSvg, frame.markFill, `bento-${frame.id}`, null, frame.layerFills);
       const img = await loadSvgImage(styled);
       const { drawW, drawH } = fitAspectBox(img, w * 0.72, h * 0.62);
       ctx.drawImage(img, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH);

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://dl.rafifmsn.com/public/brandspec-thumb-1.jpg" alt="Brandspec" width="100%" />
+  <img src="https://dl.rafifmsn.com/public/brandspec-thumb-1.jpg" alt="BrandSpec" width="100%" />
 </p>
 
 <p align="center">
@@ -32,7 +32,8 @@
 
 ## Motivation
 
-Native vector models like Recraft, QuiverAI, or open-weights options like StarVector do a strong job generating logos, though they are probabilistic, difficult to lock to an exact unit grid, and either sit behind an API or require GPU weights.
+Native vector models like Recraft, QuiverAI, or open-weights options like StarVector excel at freeform illustration and fast zero-shot exploration, though they are probabilistic, hard to lock to an exact unit grid, and either sit behind metered APIs or require GPU weights.
+BrandSpec is not trying to out-illustrate native vector diffusion; it is a deterministic brand engineering toolchain for coding agents, solo developers, and open-source repositories that need Git-tracked geometric marks, automated 24px and symmetry audits, outlined OpenType wordmarks, lockups, review loops, and repeatable offline delivery kits.
 When you want deterministic, repeatable vector control directly inside a coding agent's CLI loop, separating design intent (declarative JSON) from exact path math works better.
 
 ## How It Works
@@ -44,7 +45,7 @@ You do not write specs or memorize CLI flags yourself; the bundled skill teaches
 3. **You review and export**: Approve directly from the preview images in chat (no browser required), or open the optional localhost Studio (`brandspec review`) for infinite-canvas comparison, color overrides, and pin comments, then export a complete delivery folder or `.zip` (`svg/`, transparent `png/`, light and dark `jpg/`, logomark-only `web/` icons, and a reproducible `source/` bundle).
 
 <p align="center">
-  <img src="https://dl.rafifmsn.com/public/brandspec-thumb-2.jpg" alt="Brandspec Infinite-Canvas Studio, Bento Preview, and Archetype Marks" width="100%" />
+  <img src="https://dl.rafifmsn.com/public/brandspec-thumb-2.png" alt="BrandSpec Monochrome Marks, Layered Color Marks, Wordmark Lockups, and Infinite-Canvas Studio" width="100%" />
 </p>
 
 ## Installation
@@ -77,6 +78,7 @@ npx skills add rafifmsn/brandspec
 - [CLI and Spec Reference](https://github.com/rafifmsn/brandspec/blob/main/docs/reference.md): CLI command table, grid/shape DSL reference, and Python library export and audit API.
 - [Studio Guide](https://github.com/rafifmsn/brandspec/blob/main/docs/studio.md): Infinite-canvas shortcuts, solid/gradient pickers, round branching, and Bento exports.
 - [Architecture Decisions](https://github.com/rafifmsn/brandspec/blob/main/docs/decisions.md): Design trade-offs and runtime constraints.
+- [Roadmap](https://github.com/rafifmsn/brandspec/blob/main/docs/roadmap.md): Planned milestones for color depth, canonicalization helpers, and brand system outputs.
 
 ### CLI Commands
 

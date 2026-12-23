@@ -80,6 +80,7 @@ class PostProcessSpec(BaseModel):
     precision: int = Field(default=2, ge=0, le=5)
     fill: FillSpec = "#000000"
     corner_radius: float = Field(default=0.0, ge=0.0)
+    prune_slivers: bool = True
 
     @model_validator(mode="after")
     def _validate_padding_bounds(self) -> "PostProcessSpec":
@@ -233,6 +234,73 @@ def offset_path(
     ring.convertConicsToQuads(0.05)
     ring = pathops.simplify(ring, fix_winding=True)
     out = pathops.op(path, ring, pathops.PathOp.DIFFERENCE)
+    out.convertConicsToQuads(0.05)
+    return pathops.simplify(out, fix_winding=True)
+
+
+def prune_boolean_slivers(
+    after: pathops.Path,
+    before: pathops.Path,
+    max_area_ratio: float = 0.01,
+    max_prior_ratio: float = 0.25,
+) -> pathops.Path:
+    """Drop microscopic orphan outer contours introduced by boolean carving."""
+    simplified = pathops.simplify(after, fix_winding=True)
+    contours = list(simplified.contours)
+    if len(contours) <= 1:
+        return after
+
+    solids = [c for c in contours if not c.clockwise and c.area > 0.0]
+    holes = [c for c in contours if c.clockwise and c.area > 0.0]
+    if len(solids) <= 1:
+        return after
+
+    before_simplified = pathops.simplify(before, fix_winding=True)
+    before_solids = [c.area for c in before_simplified.contours if not c.clockwise and c.area > 0.0]
+    if not before_solids:
+        return after
+
+    total_solid_area = sum(c.area for c in solids)
+    min_before_area = min(before_solids)
+    threshold = min(total_solid_area * max_area_ratio, min_before_area * max_prior_ratio)
+    if threshold <= 0.0:
+        return after
+
+    def _encloses_any_hole(solid: pathops.Path) -> bool:
+        sb = solid.bounds
+        if sb is None:
+            return False
+        sx0, sy0, sx1, sy1 = sb
+        for hole in holes:
+            hb = hole.bounds
+            if hb is None:
+                continue
+            hx0, hy0, hx1, hy1 = hb
+            if hx0 >= sx0 - 1e-4 and hy0 >= sy0 - 1e-4 and hx1 <= sx1 + 1e-4 and hy1 <= sy1 + 1e-4:
+                return True
+        return False
+
+    largest_area = max(c.area for c in solids)
+    kept: list[pathops.Path] = []
+    pruned = False
+    for contour in contours:
+        is_sliver = (
+            (not contour.clockwise)
+            and contour.area < threshold
+            and contour.area < largest_area * 0.5
+            and not _encloses_any_hole(contour)
+        )
+        if is_sliver:
+            pruned = True
+            continue
+        kept.append(contour)
+
+    if not pruned or not kept:
+        return after
+
+    out = pathops.Path()
+    for contour in kept:
+        out.addPath(contour)
     out.convertConicsToQuads(0.05)
     return pathops.simplify(out, fix_winding=True)
 
@@ -477,7 +545,9 @@ def render_multi_path_svg_doc(
         inner_def, fill_attr = render_fill_def_element(fill, grad_id=f"brand-fill-{safe_grad_id}-{idx}")
         if inner_def:
             def_items.append(inner_def)
-        path_els.append(f'<path d="{svg_d}" fill="{fill_attr}" fill-rule="nonzero"/>')
+        path_els.append(
+            f'<path data-layer-id="{escape(layer_id)}" d="{svg_d}" fill="{fill_attr}" fill-rule="nonzero"/>'
+        )
     defs_el = f"<defs>{''.join(def_items)}</defs>" if def_items else ""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" '
