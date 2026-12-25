@@ -8,7 +8,7 @@ export const badgeVariants = tv({
   ],
   variants: {
     variant: {
-      default: "bg-foreground text-background",
+      default: "bg-primary text-primary-foreground",
       primary: "bg-primary text-primary-foreground",
       secondary: "bg-card text-muted-foreground border border-border",
       outline: "border border-border bg-transparent text-muted-foreground",

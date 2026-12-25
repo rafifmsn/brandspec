@@ -1,6 +1,6 @@
 [project]
 name = "brandspec"
-version = "0.5.4"
+version = "0.5.5"
 description = "Deterministic brand mark compiler and visual audit CLI"
 readme = "README.md"
 license = "GPL-3.0-only"

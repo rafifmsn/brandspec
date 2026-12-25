@@ -11,7 +11,7 @@ export const buttonVariants = tv({
   ],
   variants: {
     variant: {
-      default: "bg-foreground text-background hover:bg-foreground/90",
+      default: "bg-primary text-primary-foreground hover:bg-primary/90",
       primary: "bg-primary text-primary-foreground hover:bg-primary/90",
       secondary: "bg-card text-foreground border border-border hover:bg-secondary hover:border-input",
       accent: "bg-accent text-accent-foreground border border-input hover:bg-accent/90",
