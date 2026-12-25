@@ -1246,7 +1246,7 @@ export const App: React.FC = () => {
 
         <div className="topbar-group">
           <Button
-            variant="default"
+            variant="primary"
             size="sm"
             className="font-semibold"
             disabled={!canSubmitReview}

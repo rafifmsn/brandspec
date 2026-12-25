@@ -5,7 +5,7 @@ from .engines.kit.schema import BrandManifest
 from .engines.mark.batch import BatchResult, run_batch
 from .inspect.audit import SvgAuditReport, audit_svg
 
-__version__ = "0.5.4"
+__version__ = "0.5.5"
 
 __all__ = [
     "BatchResult",

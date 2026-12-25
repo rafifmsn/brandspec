@@ -249,7 +249,7 @@
   position: absolute;
   width: 8px;
   height: 8px;
-  background: #ffffff;
+  background: var(--background);
   border: 1.5px solid var(--studio-primary);
   border-radius: 2px;
   transform: scale(var(--inv-scale, 1));
@@ -267,7 +267,7 @@
   padding: 2px 7px;
   border-radius: 4px;
   background: var(--studio-primary);
-  color: #ffffff;
+  color: var(--primary-foreground);
   font-size: 10px;
   font-weight: 600;
   transform: scale(var(--inv-scale, 1));
@@ -283,8 +283,8 @@
   transform-origin: bottom center;
   border-radius: 999px 999px 999px 2px;
   background: var(--studio-primary);
-  border: 2px solid #ffffff;
-  color: #ffffff;
+  border: 2px solid var(--background);
+  color: var(--primary-foreground);
   font-size: 10px;
   font-weight: 700;
   display: grid;
@@ -295,7 +295,7 @@
 }
 
 .pin-dot.is-active {
-  background: #2563eb;
+  background: var(--foreground);
   transform: translate(-50%, -100%) scale(calc(var(--inv-scale, 1) * 1.12));
 }
 
@@ -408,15 +408,15 @@
   padding: 0 12px;
   border-radius: 7px;
   border: 0;
-  background: var(--text-primary);
-  color: #0b0c0e;
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .btn-cta:hover {
-  background: #ffffff;
+  background: color-mix(in oklch, var(--primary) 90%, transparent);
 }
 
 .btn-cta:disabled {
@@ -1015,7 +1015,7 @@
   height: 18px;
   border-radius: 999px;
   background: var(--studio-primary);
-  color: #ffffff;
+  color: var(--primary-foreground);
   font-size: 10px;
   font-weight: 700;
   display: grid;
@@ -1469,7 +1469,7 @@
 .bento-check-row.is-checked .bento-checkbox {
   background: var(--studio-primary);
   border-color: var(--studio-primary);
-  color: #ffffff;
+  color: var(--primary-foreground);
 }
 
 .bento-check-name {
